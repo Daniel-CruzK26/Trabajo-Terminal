@@ -1,4 +1,5 @@
 import random
+from evaluacion import obtener_franja_horaria
 
 def seleccion_torneo(poblacion, frente_de_individuo, crowding_distances):
     """
@@ -76,7 +77,8 @@ def es_ruta_valida(ruta, opened, closed, servicio, matriz_distancias, budget_tie
     nodo_actual = 0
     
     for nodo in ruta:
-        dist = matriz_distancias[min(nodo_actual, nodo)][max(nodo_actual, nodo)]
+        franja = obtener_franja_horaria(tiempo_actual)
+        dist = matriz_distancias[nodo_actual][nodo][franja]
         tiempo_llegada = tiempo_actual + dist
         
         if tiempo_llegada > closed[nodo]:
@@ -87,7 +89,8 @@ def es_ruta_valida(ruta, opened, closed, servicio, matriz_distancias, budget_tie
         nodo_actual = nodo
         
     # Verificar tiempo de regreso al depósito asumiendo nodo 0
-    dist_retorno = matriz_distancias[min(nodo_actual, 0)][max(nodo_actual, 0)]
+    franja_retorno = obtener_franja_horaria(tiempo_actual)
+    dist_retorno = matriz_distancias[nodo_actual][0][franja_retorno]
     if (tiempo_actual + dist_retorno) > budget_tiempo:
         return False
         

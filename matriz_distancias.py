@@ -2,32 +2,35 @@ import pandas as pd
 import numpy as np
 import math
 
-def calcular_matriz_distancias(ruta_archivo):
+def calcular_matriz_distancias(archivo_csv):
     """
-    Lee el archivo CSV que contiene la información de los nodos y construye una 
-    matriz de distancias euclidianas.
+    Calcula una matriz de costos tridimensional (N x N x 4).
+    Simula las cuatro franjas horarias del día y aplica los factores de tráfico a las distancias euclidianas.
     
-    Como la distancia entre A->B es la misma que B->A (costo simétrico), 
-    solo se llena la parte superior de la diagonal principal.
-    La diagonal principal será 0 (distancia de un nodo a sí mismo).
-    La parte inferior de la diagonal también permanecerá en 0 para ahorrar cálculos.
+    Franja 0: Madrugada (x1)
+    Franja 1: Pico Matutino (x2.06)
+    Franja 2: Mediodía (x1.75)
+    Franja 3: Pico Nocturno (x2.67)
     """
-    # Leer el archivo CSV
-    df = pd.read_csv(ruta_archivo)
+    df = pd.read_csv(archivo_csv)
+    n = len(df)
     
-    # Extraer las coordenadas X y Y
-    x_coords = df['XCOORD.'].values
-    y_coords = df['YCOORD.'].values
+    factores_trafico = [1.0, 2.06, 1.75, 2.67]
+    matriz_costos_3d = [[[0.0 for _ in range(4)] for _ in range(n)] for _ in range(n)]
     
-    num_nodos = len(df)
-    
-    # Inicializar una matriz de num_nodos x num_nodos con ceros
-    matriz_distancias = np.zeros((num_nodos, num_nodos))
-    
-    # Calcular la distancia euclidiana llenando solo la parte superior de la matriz
-    for i in range(num_nodos):
-        for j in range(i + 1, num_nodos):
-            distancia = math.sqrt((x_coords[i] - x_coords[j])**2 + (y_coords[i] - y_coords[j])**2)
-            matriz_distancias[i][j] = distancia
+    for i in range(n):
+        for j in range(n):
+            if i == j:
+                continue
+                
+            x1, y1 = df.loc[i, 'XCOORD.'], df.loc[i, 'YCOORD.']
+            x2, y2 = df.loc[j, 'XCOORD.'], df.loc[j, 'YCOORD.']
             
-    return matriz_distancias
+            # Distancia euclidiana base
+            dist_base = math.sqrt((x2 - x1)**2 + (y2 - y1)**2)
+            
+            # Multiplicar distancia base por cada factor temporal
+            for franja in range(4):
+                matriz_costos_3d[i][j][franja] = dist_base * factores_trafico[franja]
+                
+    return matriz_costos_3d

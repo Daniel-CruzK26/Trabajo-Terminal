@@ -3,8 +3,8 @@ import numpy as np
 import random
 
 from matriz_distancias import calcular_matriz_distancias
-from evaluacion import evaluar_poblacion, clasificar_frentes_pareto, calcular_crowding_distance
-from graficas_aptitud import graficar_aptitud, graficar_evolucion
+from evaluacion import evaluar_poblacion, clasificar_frentes_pareto, calcular_crowding_distance, obtener_franja_horaria
+from graficas_aptitud import graficar_evolucion
 from operadores import seleccion_torneo, cruza_rutas, aplicar_mutacion_swap, re_insercion_heuristica
 
 
@@ -56,8 +56,9 @@ def generar_poblacion_inicial(num_individuos, num_rutas, budget_tiempo, max_n_ca
                     if categorias_en_ruta.get(cat_candidato, 0) >= max_n_categoria:
                         continue
                     
-                    # Extraer distancia (usar min/max porque la matriz solo tiene la diagonal superior)
-                    dist = matriz_distancias[min(nodo_actual, candidato)][max(nodo_actual, candidato)]
+                    # Extraer distancia consultando la franja horaria correspondiente
+                    franja = obtener_franja_horaria(tiempo_actual)
+                    dist = matriz_distancias[nodo_actual][candidato][franja]
                     
                     # 2. Verificar presupuesto de tiempo al llegar
                     tiempo_llegada = tiempo_actual + dist
@@ -73,7 +74,8 @@ def generar_poblacion_inicial(num_individuos, num_rutas, budget_tiempo, max_n_ca
                     nuevo_tiempo = tiempo_inicio_servicio + servicio[candidato]
                     
                     # Consideración del retorno al depósito (nodo 0) en el budget de tiempo total
-                    dist_retorno = matriz_distancias[min(candidato, 0)][max(candidato, 0)]
+                    franja_retorno = obtener_franja_horaria(nuevo_tiempo)
+                    dist_retorno = matriz_distancias[candidato][0][franja_retorno]
                     if (nuevo_tiempo + dist_retorno) > budget_tiempo:
                         continue
                     
@@ -100,6 +102,9 @@ def generar_poblacion_inicial(num_individuos, num_rutas, budget_tiempo, max_n_ca
     return poblacion
 
 if __name__ == "__main__":
+    # Semilla de aleatoriedad para reproducibilidad de experimentos
+    random.seed(33)
+    
     # Ruta al archivo de datos
     archivo_csv = "data/rc100.csv"
     
@@ -110,10 +115,10 @@ if __name__ == "__main__":
     # 2. Parámetros para generar la población inicial
     num_individuos = 80     # Tamaño de la población
     num_rutas = 3          # Días del itinerario turístico
-    budget_tiempo = 800    # Presupuesto de tiempo total por ruta (incluyendo servicio y retornos)
+    budget_tiempo = 850    # Presupuesto de tiempo total por ruta (incluyendo servicio y retornos)
     max_n_categoria = 3    # Máximo número de nodos de una misma categoría por día
     prob_mutacion = 0.20   # Probabilidad de mutar (20%)
-    num_generaciones = 50  # Número de generaciones del bucle NSGA-II
+    num_generaciones = 60  # Número de generaciones del bucle NSGA-II
     
     print("Iniciando la generación de población inicial...")
     poblacion_inicial = generar_poblacion_inicial(
@@ -206,7 +211,7 @@ if __name__ == "__main__":
         poblacion_inicial = sobrevivientes
         
         # Almacenar métricas al lograr saltos divisibles definidos (Generaciones 5, 10, 15, 20...)
-        if gen % 10 == 0:
+        if gen % 15 == 0:
             fit_final_gen = evaluar_poblacion(poblacion_inicial, df_nodos, matriz_costos)
             frentes_final_gen = clasificar_frentes_pareto(fit_final_gen)
             historial_graficas[gen] = (fit_final_gen, frentes_final_gen)
