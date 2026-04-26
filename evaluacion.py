@@ -1,13 +1,36 @@
+def obtener_franja_horaria(tiempo_minutos):
+    """
+    Dada la hora actual de simulación (en minutos), retorna el ID de la franja horaria:
+    El tiempo 0 del simulador equivale a las 8:00 AM (480 minutos).
+    
+    Franjas (basadas en minutos del día):
+    0: Madrugada (0-419 y 1260-1439) [21:00 - 6:59]
+    1: Pico Matutino (420-599)       [7:00 - 9:59]
+    2: Mediodía (600-1019)           [10:00 - 16:59]
+    3: Pico Nocturno (1020-1259)     [17:00 - 20:59]
+    """
+    minuto_del_dia = (tiempo_minutos + 480) % 1440
+    
+    if 420 <= minuto_del_dia <= 599:
+        return 1
+    elif 600 <= minuto_del_dia <= 1019:
+        return 2
+    elif 1020 <= minuto_del_dia <= 1259:
+        return 3
+    else:
+        return 0
+
 def calcular_fitness_individuo(individuo, df, matriz_distancias):
     """
     Calcula el fitness de un individuo evaluando sus dos objetivos.
     Retorna una tupla o vector (profit_total, costo_total).
     
     - Profit (Maximizar): Suma del profit de todos los nodos visitados en el itinerario.
-    - Costo (Minimizar): Suma de la distancia total recorrida en todas las rutas del itinerario
-      (incluyendo salidas y retornos al depósito).
+    - Costo (Minimizar): Suma de la distancia total recorrida sometida a los pesos de TDVRP.
     """
     profits = df['PROFIT'].values
+    opened = df['OPENED'].values
+    servicio = df['SERVICE'].values
     
     profit_total = 0.0
     costo_total = 0.0
@@ -17,20 +40,30 @@ def calcular_fitness_individuo(individuo, df, matriz_distancias):
         if not ruta:
             continue
             
+        tiempo_actual = 0.0
         nodo_actual = 0  # Punto de partida (depósito)
         
         for nodo in ruta:
             # 1. Acumular el profit del nodo visitado
             profit_total += profits[nodo]
             
-            # 2. Acumular costo (obtener distancia desde la matriz superior)
-            distancia = matriz_distancias[min(nodo_actual, nodo)][max(nodo_actual, nodo)]
+            # 2. Obtener franja horaria de SALIDA del nodo_actual
+            franja = obtener_franja_horaria(tiempo_actual)
+            
+            # 3. Extraer distancia 3D y sumar el costo a la métrica
+            distancia = matriz_distancias[nodo_actual][nodo][franja]
             costo_total += distancia
+            
+            # 4. Actualizar tiempo real para el viajero (simulador)
+            tiempo_llegada = tiempo_actual + distancia
+            tiempo_inicio_servicio = max(tiempo_llegada, opened[nodo])
+            tiempo_actual = tiempo_inicio_servicio + servicio[nodo]
             
             nodo_actual = nodo
             
-        # Sumar el costo de retorno al depósito al finalizar la ruta
-        distancia_retorno = matriz_distancias[min(nodo_actual, 0)][max(nodo_actual, 0)]
+        # Sumar el costo de retorno al depósito finalizando la ruta
+        franja_retorno = obtener_franja_horaria(tiempo_actual)
+        distancia_retorno = matriz_distancias[nodo_actual][0][franja_retorno]
         costo_total += distancia_retorno
         
     return (profit_total, costo_total)
