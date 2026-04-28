@@ -1,11 +1,13 @@
 import pandas as pd
 import numpy as np
 import random
+import json
 
 from matriz_distancias import calcular_matriz_distancias
 from evaluacion import evaluar_poblacion, clasificar_frentes_pareto, calcular_crowding_distance, obtener_franja_horaria
 from graficas_aptitud import graficar_evolucion
 from operadores import seleccion_torneo, cruza_rutas, aplicar_mutacion_swap, re_insercion_heuristica
+from graficas_itinerario import graficar_itinerario
 
 
 def generar_poblacion_inicial(num_individuos, num_rutas, budget_tiempo, max_n_categoria, df, matriz_distancias):
@@ -118,7 +120,7 @@ if __name__ == "__main__":
     budget_tiempo = 850    # Presupuesto de tiempo total por ruta (incluyendo servicio y retornos)
     max_n_categoria = 3    # Máximo número de nodos de una misma categoría por día
     prob_mutacion = 0.20   # Probabilidad de mutar (20%)
-    num_generaciones = 60  # Número de generaciones del bucle NSGA-II
+    num_generaciones = 80  # Número de generaciones del bucle NSGA-II
     
     print("Iniciando la generación de población inicial...")
     poblacion_inicial = generar_poblacion_inicial(
@@ -224,10 +226,36 @@ if __name__ == "__main__":
     
     # Imprimir por curiosidad al Frente Pareto Nivel 1 de la generación #20
     print("\n--- MEJORES INDIVIDUOS (FRENTE 1) LUEGO DE LA EVOLUCIÓN ---")
-    for idx_ganador in frentes_finales[0][:5]:  # Imprimimos de muestra los top 5
+    import os
+    os.makedirs('Figures', exist_ok=True)
+    for i, idx_ganador in enumerate(frentes_finales[0][:5]):  # Imprimimos de muestra los top 5
         fit = np.round(fitness_final[idx_ganador], 2)
-        print(f" -> Aptitud: (Profit: {fit[0]}, Costo: {fit[1]})")
+        individuo = poblacion_inicial[idx_ganador]
+        print(f" -> Individuo {i+1}: Aptitud: (Profit: {fit[0]}, Costo: {fit[1]})")
+        print(f"    Rutas: {individuo}")
         
+        # Generar gráfica de itinerario
+        nombre_archivo = f"Figures/itinerario_frente1_{i+1}.png"
+        graficar_itinerario(individuo, df_nodos, nombre_archivo)
+        print(f"    Gráfica guardada en: {nombre_archivo}")
+        
+    # Guardar todos los individuos del frente 1 en un JSON
+    print("\nGuardando todos los itinerarios del Frente 1 en un archivo JSON...")
+    datos_frente1 = {}
+    for i, idx_ganador in enumerate(frentes_finales[0]):
+        fit = np.round(fitness_final[idx_ganador], 2)
+        individuo = poblacion_inicial[idx_ganador]
+        datos_frente1[f"Individuo_{i+1}"] = {
+            "Profit": float(fit[0]),
+            "Costo": float(fit[1]),
+            "Rutas": individuo
+        }
+    
+    ruta_json = "data/itinerarios_frente1.json"
+    with open(ruta_json, 'w', encoding='utf-8') as f:
+        json.dump(datos_frente1, f, indent=4, ensure_ascii=False)
+    print(f"    Archivo guardado exitosamente en: {ruta_json}")
+
     print("\nGenerando panel gráfico evolutivo 2x2...")
     graficar_evolucion(historial_graficas)
 
