@@ -2,10 +2,10 @@ import json
 import numpy as np
 import metricas
 
-def evaluar_resultados_nsga2():
+def evaluar_resultados_ga():
     print("Cargando Frente de Pareto de Referencia...")
     try:
-        with open("frente_referencia.json", "r") as f:
+        with open("geneticAlgorithm/GA_results/frente_referencia.json", "r") as f:
             data_ref = json.load(f)
     except FileNotFoundError:
         print("Error: No se encontró 'frente_referencia.json'. Debes ejecutar 'runner_experimentos.py' primero.")
@@ -19,10 +19,10 @@ def evaluar_resultados_nsga2():
     
     print("\nCargando resultados individuales de las 30 corridas...")
     try:
-        with open("resultados_nsga2_individuales.json", "r") as f:
+        with open("geneticAlgorithm/GA_results/frentes_individuales.json", "r") as f:
             data_indiv = json.load(f)
     except FileNotFoundError:
-        print("Error: No se encontró 'resultados_nsga2_individuales.json'. Debes ejecutar 'runner_experimentos.py' primero.")
+        print("Error: No se encontró 'frentes_individuales.json'. Debes ejecutar 'runner_experimentos.py' primero.")
         return
         
     resultados_igd = []
@@ -30,6 +30,10 @@ def evaluar_resultados_nsga2():
     resultados_spacing = []
     
     print("\nCalculando métricas experimentales (IGD, HV, Spacing)...")
+    
+    # Arreglo para guardar el desempeño de CADA corrida independiente
+    metricas_individuales = []
+    
     for corrida in data_indiv:
         frente_aprox = [(sol["profit"], sol["costo"]) for sol in corrida["frente_aprox"]]
         
@@ -40,6 +44,19 @@ def evaluar_resultados_nsga2():
         resultados_igd.append(igd)
         resultados_hv.append(hv)
         resultados_spacing.append(spacing)
+        
+        metricas_individuales.append({
+            "semilla": corrida["semilla"],
+            "IGD": igd,
+            "Hypervolume": hv,
+            "Spacing": spacing
+        })
+        
+    # Exportar el reporte individual por ejecución
+    with open("geneticAlgorithm/GA_results/metricas_individuales.json", "w") as f:
+        json.dump(metricas_individuales, f, indent=4)
+        
+    print("Métricas calculadas exitosamente por semilla y guardadas en 'metricas_individuales.json'.")
         
     # Calcular estadísticas finales
     stats = {
@@ -88,10 +105,10 @@ def evaluar_resultados_nsga2():
     print("\n" + "="*60)
     
     # Exportar resultados numéricos
-    with open("estadisticas_nsga2.json", "w") as f:
+    with open("geneticAlgorithm/GA_results/estadisticas_globales_ga.json", "w") as f:
         json.dump(stats, f, indent=4)
         
-    print("Resultados estadísticos de evaluación guardados en 'estadisticas_nsga2.json'.")
+    print("Resultados estadísticos de evaluación guardados en 'geneticAlgorithm/GA_results/estadisticas_globales_ga.json'.")
 
 if __name__ == "__main__":
-    evaluar_resultados_nsga2()
+    evaluar_resultados_ga()

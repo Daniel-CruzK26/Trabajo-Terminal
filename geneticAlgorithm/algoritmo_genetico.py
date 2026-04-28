@@ -3,9 +3,9 @@ import numpy as np
 import random
 
 from matriz_distancias import calcular_matriz_distancias
-from evaluacion import evaluar_poblacion, clasificar_frentes_pareto, calcular_crowding_distance, obtener_franja_horaria
+from geneticAlgorithm.evaluacion import evaluar_poblacion, clasificar_frentes_pareto, calcular_crowding_distance, obtener_franja_horaria
 from graficas_aptitud import graficar_evolucion
-from operadores import seleccion_torneo, cruza_rutas, aplicar_mutacion_swap, re_insercion_heuristica
+from geneticAlgorithm.operadores import seleccion_torneo, cruza_rutas, aplicar_mutacion_swap, re_insercion_heuristica
 
 
 def generar_poblacion_inicial(num_individuos, num_rutas, budget_tiempo, max_n_categoria, df, matriz_distancias):
@@ -101,7 +101,7 @@ def generar_poblacion_inicial(num_individuos, num_rutas, budget_tiempo, max_n_ca
         
     return poblacion
 
-def ejecutar_nsga_ii(semilla, df_nodos, matriz_costos, num_individuos=60, num_rutas=3, budget_tiempo=850, max_n_categoria=3, prob_mutacion=0.2, num_generaciones=60, verbose=False):
+def ejecutar_nsga_ii(semilla, df_nodos, matriz_costos, num_individuos=80, num_rutas=3, budget_tiempo=850, max_n_categoria=3, prob_mutacion=0.2, num_generaciones=80, verbose=False):
     """
     Ejecuta una corrida completa del algoritmo NSGA-II basándose en una semilla dada.
     Retorna la lista de valores fitness (Profit, Costo) pertenecientes al Frente de Pareto de Nivel 1.

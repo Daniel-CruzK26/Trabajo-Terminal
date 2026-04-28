@@ -1,6 +1,6 @@
 import matplotlib.pyplot as plt
 
-def graficar_aptitud(fitness_poblacion, frentes_pareto=None):
+def graficar_aptitud(fitness_poblacion, frentes_pareto=None, filename='grafica_aptitud.png'):
     """
     Grafica la aptitud de los individuos de la población.
     Eje X: Costo de cada individuo (Minimizar)
@@ -46,9 +46,9 @@ def graficar_aptitud(fitness_poblacion, frentes_pareto=None):
     
     # Resaltar que es un problema donde la esquina superior izquierda es el ideal
     plt.tight_layout()
-    plt.savefig('grafica_aptitud.png', dpi=300, bbox_inches='tight')
+    plt.savefig(f"geneticAlgorithm/GA_results/{filename}", dpi=300, bbox_inches='tight')
     plt.close()
-    print("Gráfica guardada como 'grafica_aptitud.png'.")
+    print(f"Gráfica guardada como '{filename}'.")
 
 def graficar_evolucion(historial_graficas):
     """

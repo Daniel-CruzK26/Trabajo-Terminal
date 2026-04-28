@@ -1,5 +1,5 @@
 import random
-from evaluacion import obtener_franja_horaria
+from geneticAlgorithm.evaluacion import obtener_franja_horaria
 
 def seleccion_torneo(poblacion, frente_de_individuo, crowding_distances):
     """

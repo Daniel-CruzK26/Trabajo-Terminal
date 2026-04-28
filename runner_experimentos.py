@@ -1,7 +1,7 @@
 import json
 import time
-from evaluacion import clasificar_frentes_pareto
-from algoritmo_genetico import ejecutar_nsga_ii
+from geneticAlgorithm.evaluacion import clasificar_frentes_pareto
+from geneticAlgorithm.algoritmo_genetico import ejecutar_nsga_ii
 from matriz_distancias import calcular_matriz_distancias
 import pandas as pd
 from graficas_aptitud import graficar_aptitud
@@ -26,14 +26,14 @@ def worker_ejecutar(semilla, df_nodos, matriz_costos):
 def ejecutar_runner():
     # 30 Semillas aleatorias pre-establecidas para el Marco Experimental (Garantizan Reproducibilidad Determinista)
     semillas = [
-        42, 101, 123, 202, 333, 404, 555, 606, 707, 888, 
-        #909, 1000, 1111, 1234, 1337, 1441, 1500, 1616, 1771, 1818, 
-        #1999, 2020, 2121, 2222, 2345, 2424, 2525, 2626, 2727, 2828
+        11, 13, 29, 31, 37, 41, 45, 47, 53, 59,
+        61, 67, 71, 73, 79, 83, 89, 97, 127, 101, 
+        277, 397, 463, 521, 683, 739, 881, 919, 947, 1029
     ]
     
     todas_las_soluciones = []
     
-    print(f"Iniciando fase experimental: {len(semillas)} ejecuciones del Algoritmo NSGA-II")
+    print(f"Iniciando fase experimental: {len(semillas)} ejecuciones del Algoritmo GA")
     print("=" * 70)
     
     print("Pre-calculando Tensores de Distancia TDVRP para uso compartido...")
@@ -68,18 +68,22 @@ def ejecutar_runner():
             "frente_aprox": [{"profit": float(p), "costo": float(c)} for p, c in frente_corrida]
         })
         
+        # Guardar la gráfica del frente de Pareto de esta ejecución individual
+        idx_frente_indiv = list(range(len(frente_corrida)))
+        ruta_imagen = f"Figures/AG_{semilla_usada}.png"
+        graficar_aptitud(frente_corrida, frentes_pareto=[idx_frente_indiv], filename=ruta_imagen)
+        
     # Guardar las corridas individuales para el cálculo de Métricas
-    with open("resultados_nsga2_individuales.json", "w") as f:
+    with open("geneticAlgorithm/GA_results/frentes_individuales.json", "w") as f:
         json.dump(resultados_individuales, f, indent=4)
         
     print("=" * 70)
     tiempo_total = time.time() - start_time
     print(f"Simulaciones experimentales completadas en {tiempo_total:.2f} segundos.")
-    print(f"Total de soluciones candidatas unidas en el pozo global: {len(todas_las_soluciones)}")
+    print(f"Total de soluciones candidatas: {len(todas_las_soluciones)}")
     
     # Limpieza 1: Eliminar soluciones clonadas arrojadas por corridas que convergieron a la misma área
     soluciones_unicas = list(set(todas_las_soluciones))
-    print(f"Soluciones únicas tras purgar duplicados idénticos: {len(soluciones_unicas)}")
     
     # Limpieza 2: Extraer el Verdadero Frente de Pareto (Nivel 1 absoluto) comparando TODAS con TODAS
     frentes_globales = clasificar_frentes_pareto(soluciones_unicas)
@@ -97,16 +101,16 @@ def ejecutar_runner():
         "metadatos": {
             "num_ejecuciones": len(semillas),
             "semillas_utilizadas": semillas,
-            "tamaño_frente_referencia": len(frente_referencia),
+            "frente_referencia_len": len(frente_referencia),
             "tiempo_computo_segundos": round(tiempo_total, 2)
         },
         "frente_referencia": [{"profit": float(p), "costo": float(c)} for p, c in frente_referencia]
     }
     
-    with open("frente_referencia.json", "w") as f:
+    with open("geneticAlgorithm/GA_results/frente_referencia.json", "w") as f:
         json.dump(datos_exportar, f, indent=4)
         
-    print("\n[OK] Resultados exitosamente exportados a 'frente_referencia.json'.")
+    print("\nResultados exportados a 'frente_referencia.json'.")
     
     print("\nGraficando el Frente de Pareto de Referencia Global...")
     # Creamos un índice artificial [0, 1, ..., N-1] para que grafique el frente
