@@ -101,74 +101,53 @@ def generar_poblacion_inicial(num_individuos, num_rutas, budget_tiempo, max_n_ca
         
     return poblacion
 
-if __name__ == "__main__":
-    # Semilla de aleatoriedad para reproducibilidad de experimentos
-    random.seed(33)
+def ejecutar_nsga_ii(semilla, df_nodos, matriz_costos, num_individuos=60, num_rutas=3, budget_tiempo=850, max_n_categoria=3, prob_mutacion=0.2, num_generaciones=60, verbose=False):
+    """
+    Ejecuta una corrida completa del algoritmo NSGA-II basándose en una semilla dada.
+    Retorna la lista de valores fitness (Profit, Costo) pertenecientes al Frente de Pareto de Nivel 1.
+    """
+    if semilla is not None:
+        random.seed(semilla)
     
-    # Ruta al archivo de datos
-    archivo_csv = "data/rc100.csv"
-    
-    # 1. Calcular la matriz de distancias (pre-procesamiento)
-    matriz_costos = calcular_matriz_distancias(archivo_csv)
-    df_nodos = pd.read_csv(archivo_csv)
-    
-    # 2. Parámetros para generar la población inicial
-    num_individuos = 80     # Tamaño de la población
-    num_rutas = 3          # Días del itinerario turístico
-    budget_tiempo = 850    # Presupuesto de tiempo total por ruta (incluyendo servicio y retornos)
-    max_n_categoria = 3    # Máximo número de nodos de una misma categoría por día
-    prob_mutacion = 0.20   # Probabilidad de mutar (20%)
-    num_generaciones = 60  # Número de generaciones del bucle NSGA-II
-    
-    print("Iniciando la generación de población inicial...")
+    if verbose:
+        print("Iniciando la generación de población inicial...")
+        
     poblacion_inicial = generar_poblacion_inicial(
-        num_individuos, 
-        num_rutas, 
-        budget_tiempo, 
-        max_n_categoria, 
-        df_nodos, 
-        matriz_costos
+        num_individuos, num_rutas, budget_tiempo, max_n_categoria, df_nodos, matriz_costos
     )
-    print(f"Población inicial generada: {len(poblacion_inicial)} individuos.")
     
-    # 3. Evolución Generacional (NSGA-II)
-    print("\nIniciando Ciclo Evolutivo NSGA-II...")
+    if verbose:
+        print(f"Población inicial generada: {len(poblacion_inicial)} individuos.")
+        print("\nIniciando Ciclo Evolutivo NSGA-II...")
+        
     historial_graficas = {}
     
     for gen in range(1, num_generaciones + 1):
-        print(f"-> Procesando Generación {gen}/{num_generaciones}...")
-        
-        # 3.1 Evaluar población principal actual
+        if verbose:
+            print(f"-> Procesando Generación {gen}/{num_generaciones}...")
+            
         fitness_actual = evaluar_poblacion(poblacion_inicial, df_nodos, matriz_costos)
         frentes_actual = clasificar_frentes_pareto(fitness_actual)
         
-        # 3.2 Pre-calcular mapa de consulta rápida de frentes y de Crowding Distances
         frente_de_individuo = {}
         crowding_distances = {}
         for num_frente, frente in enumerate(frentes_actual):
             for idx in frente:
                 frente_de_individuo[idx] = num_frente
-            
-            # Calculamos aislamiento geométrico para el torneo
             distancias_frente = calcular_crowding_distance(frente, fitness_actual)
             crowding_distances.update(distancias_frente)
                 
-        # 3.3 Creación de una Generación de Descendientes (Pool Mating)
         nueva_poblacion = []
         
         while len(nueva_poblacion) < num_individuos:
-            # Dos torneos independientes
             padre1 = seleccion_torneo(poblacion_inicial, frente_de_individuo, crowding_distances)
             padre2 = seleccion_torneo(poblacion_inicial, frente_de_individuo, crowding_distances)
             
-            # Cruza dependiente de rutas
             hijo1, hijo2 = cruza_rutas(padre1, padre2)
             
-            # Re-inserción Heurística (Engordador)
             hijo1 = re_insercion_heuristica(hijo1, df_nodos, matriz_costos, max_n_categoria, budget_tiempo)
             hijo2 = re_insercion_heuristica(hijo2, df_nodos, matriz_costos, max_n_categoria, budget_tiempo)
             
-            # Mutación Intra-ruta (Swap)
             hijo1 = aplicar_mutacion_swap(hijo1, prob_mutacion, df_nodos, matriz_costos, budget_tiempo)
             hijo2 = aplicar_mutacion_swap(hijo2, prob_mutacion, df_nodos, matriz_costos, budget_tiempo)
             
@@ -176,60 +155,63 @@ if __name__ == "__main__":
             if len(nueva_poblacion) < num_individuos:
                 nueva_poblacion.append(hijo2)
                 
-        # 3.4 ELITISMO: Fusión y Selección Ambiental
-        # Formar población combinada G + G' (Padres e Hijos juntos) de Tamaño 2N
         poblacion_combinada = poblacion_inicial + nueva_poblacion
         fitness_combinado = evaluar_poblacion(poblacion_combinada, df_nodos, matriz_costos)
-        
-        # Evaluar frentes en la piscina combinada
         frentes_combinados = clasificar_frentes_pareto(fitness_combinado)
         
-        # Elegir N sobrevivientes basados puramente en su nivel de frente
         sobrevivientes = []
         
         for frente in frentes_combinados:
             if len(sobrevivientes) + len(frente) <= num_individuos:
-                # Hay cupo para que el Frente íntegro pase a la siguiente generación
                 for idx in frente:
                     sobrevivientes.append(poblacion_combinada[idx])
             else:
-                # El Frente rebasa los cupos disponibles: seleccionar a los más aislados
                 faltantes = num_individuos - len(sobrevivientes)
-                
-                # Calculamos crowding distance en el pool actual `fitness_combinado`
                 distancias_frente_truncado = calcular_crowding_distance(frente, fitness_combinado)
-                
-                # Ordenamos a los individuos de este frente descendentemente según su distancia (mayor distancia = más asilado)
                 frente_ordenado = sorted(frente, key=lambda idx: distancias_frente_truncado[idx], reverse=True)
                 
                 seleccionados = frente_ordenado[:faltantes]
                 for idx in seleccionados:
                     sobrevivientes.append(poblacion_combinada[idx])
-                break # Cupo lleno
+                break
                 
-        # Reemplazar vieja población con the Surviving Elites
         poblacion_inicial = sobrevivientes
         
-        # Almacenar métricas al lograr saltos divisibles definidos (Generaciones 5, 10, 15, 20...)
-        if gen % 15 == 0:
+        if verbose and gen % 15 == 0:
             fit_final_gen = evaluar_poblacion(poblacion_inicial, df_nodos, matriz_costos)
             frentes_final_gen = clasificar_frentes_pareto(fit_final_gen)
             historial_graficas[gen] = (fit_final_gen, frentes_final_gen)
             
-    # 4. Resultados Analíticos
-    print(f"\nEvolución completada. Evaluando a la Generación Final Suprema...")
-    
+    if verbose:
+        print(f"\nEvolución completada. Evaluando a la Generación Final Suprema...")
+        
     fitness_final = evaluar_poblacion(poblacion_inicial, df_nodos, matriz_costos)
     frentes_finales = clasificar_frentes_pareto(fitness_final)
     
-    # Imprimir por curiosidad al Frente Pareto Nivel 1 de la generación #20
-    print("\n--- MEJORES INDIVIDUOS (FRENTE 1) LUEGO DE LA EVOLUCIÓN ---")
-    for idx_ganador in frentes_finales[0][:5]:  # Imprimimos de muestra los top 5
-        fit = np.round(fitness_final[idx_ganador], 2)
-        print(f" -> Aptitud: (Profit: {fit[0]}, Costo: {fit[1]})")
+    if verbose:
+        print("\n--- MEJORES INDIVIDUOS (FRENTE 1) LUEGO DE LA EVOLUCIÓN ---")
+        for idx_ganador in frentes_finales[0][:5]:
+            fit = np.round(fitness_final[idx_ganador], 2)
+            print(f" -> Aptitud: (Profit: {fit[0]}, Costo: {fit[1]})")
+        print("\nGenerando panel gráfico evolutivo 2x2...")
+        graficar_evolucion(historial_graficas)
         
-    print("\nGenerando panel gráfico evolutivo 2x2...")
-    graficar_evolucion(historial_graficas)
+    # Extraer las tuplas reales (profit, costo) del frente 1
+    frente_1_soluciones = [fitness_final[idx] for idx in frentes_finales[0]]
+    
+    # Des-duplicar por si quedaron idénticas (evita redundancias en el Reference Front)
+    frente_1_soluciones = list(set(frente_1_soluciones))
+    
+    return frente_1_soluciones
+
+
+if __name__ == "__main__":
+    # Ejecución aislada para visualizar un recorrido completo
+    archivo_csv = "data/rc100.csv"
+    df_nodos = pd.read_csv(archivo_csv)
+    matriz_costos = calcular_matriz_distancias(archivo_csv)
+    
+    ejecutar_nsga_ii(semilla=42, df_nodos=df_nodos, matriz_costos=matriz_costos, verbose=True)
 
 
 
