@@ -211,7 +211,7 @@ if __name__ == "__main__":
     df_nodos = pd.read_csv(archivo_csv)
     matriz_costos = calcular_matriz_distancias(archivo_csv)
     
-    ejecutar_nsga_ii(semilla=42, df_nodos=df_nodos, matriz_costos=matriz_costos, verbose=True)
+    ejecutar_nsga_ii(semilla=45, df_nodos=df_nodos, matriz_costos=matriz_costos, verbose=True)
 
 
 

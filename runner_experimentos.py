@@ -70,7 +70,7 @@ def ejecutar_runner():
         
         # Guardar la gráfica del frente de Pareto de esta ejecución individual
         idx_frente_indiv = list(range(len(frente_corrida)))
-        ruta_imagen = f"Figures/AG_{semilla_usada}.png"
+        ruta_imagen = f"AG_{semilla_usada}.png"
         graficar_aptitud(frente_corrida, frentes_pareto=[idx_frente_indiv], filename=ruta_imagen)
         
     # Guardar las corridas individuales para el cálculo de Métricas
