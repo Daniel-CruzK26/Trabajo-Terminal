@@ -105,7 +105,7 @@ def generar_poblacion_inicial(num_individuos, num_rutas, budget_tiempo, max_n_ca
 
 if __name__ == "__main__":
     # Semilla de aleatoriedad para reproducibilidad de experimentos
-    random.seed(33)
+    random.seed(45)
     
     # Ruta al archivo de datos
     archivo_csv = "data/rc100.csv"
@@ -116,7 +116,7 @@ if __name__ == "__main__":
     
     # 2. Parámetros para generar la población inicial
     num_individuos = 80     # Tamaño de la población
-    num_rutas = 3          # Días del itinerario turístico
+    num_rutas = 5          # Días del itinerario turístico
     budget_tiempo = 850    # Presupuesto de tiempo total por ruta (incluyendo servicio y retornos)
     max_n_categoria = 3    # Máximo número de nodos de una misma categoría por día
     prob_mutacion = 0.20   # Probabilidad de mutar (20%)
