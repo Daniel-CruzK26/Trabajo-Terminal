@@ -7,7 +7,7 @@ import seaborn as sns
 def load_data(base_path):
     data = []
     nodos_list = ['25 nodos', '50 nodos', '100 nodos']
-    rutas_list = ['1 ruta', '3 rutas']
+    rutas_list = ['3 rutas']
     
     for nodos in nodos_list:
         for rutas in rutas_list:
@@ -34,12 +34,12 @@ def generate_boxplots(df, output_dir):
         plt.figure(figsize=(10, 6))
         ax = sns.boxplot(data=df, x='Nodos', y=metric, hue='Rutas', palette="Set2")
         
-        plt.title(f'Distribución de {metric} por Tamaño del Grafo y Número de Rutas', fontsize=14)
+        plt.title(f'Distribución de {metric} por Tamaño del Grafo', fontsize=14)
         plt.xlabel('Número de Nodos', fontsize=12)
         plt.ylabel(metric, fontsize=12)
         
         # Adjust legend
-        plt.legend(title='Número de Rutas')
+        plt.legend(title='Tamaño del Itinerario')
         
         # Save plot
         output_path = os.path.join(output_dir, f'boxplot_{metric.lower()}.png')
@@ -48,7 +48,7 @@ def generate_boxplots(df, output_dir):
         print(f"Gráfica guardada: {output_path}")
 
 if __name__ == '__main__':
-    base_dir = '/Users/daniel_k26/Documents/Docs/Engineering/Trabajo Terminal/Workspace/geneticAlgorithm/GA_results'
+    base_dir = '/Users/daniel_k26/Documents/Docs/Engineering/Trabajo Terminal/Workspace/Resultados/GA_results'
     df = load_data(base_dir)
     
     if not df.empty:
