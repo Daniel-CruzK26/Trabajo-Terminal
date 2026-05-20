@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planificador de Rutas Turísticas CDMX - Optimización Inteligente</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN for Pareto Front scatter plot -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* CSS Variables - Harmonious Palette */
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(22, 28, 45, 0.45);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-glow: rgba(99, 102, 241, 0.15);
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-purple: #a855f7;
+            --text-main: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Base styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.5;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.08) 0%, transparent 40%);
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+        }
+
+        /* Container */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem;
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 2.5rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #fff 30%, var(--primary) 70%, var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Dashboard Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Glassmorphic Cards */
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
+            transition: var(--transition);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.75rem;
+        }
+
+        /* Form elements */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 1rem;
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-glow);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Custom Algorithm Selector Cards */
+        .algo-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .algo-option {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .algo-option.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.08);
+            box-shadow: inset 0 0 10px rgba(99, 102, 241, 0.1);
+        }
+
+        .algo-option.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .algo-option-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .algo-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .algo-desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.15rem;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 99px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-active {
+            background: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+        }
+
+        .badge-disabled {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+        }
+
+        /* Action Buttons */
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 0.9rem 1.5rem;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-main);
+            box-shadow: none;
+            padding: 0.6rem 1.2rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: none;
+        }
+
+        /* POIs Management Section */
+        .pois-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .pois-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+
+        .pois-header h3 {
+            font-size: 1.4rem;
+        }
+
+        .poi-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            background: rgba(15, 23, 42, 0.3);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        table.poi-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        table.poi-table th, table.poi-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        table.poi-table th {
+            background: rgba(15, 23, 42, 0.5);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        table.poi-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .cat-badge {
+            font-weight: 700;
+            font-size: 0.75rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .cat-0 { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; } /* Origen/Depósito */
+        .cat-1 { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; } /* Cultural/Museos */
+        .cat-2 { background: rgba(6, 182, 212, 0.2); color: #67e8f9; } /* Naturaleza/Parques */
+        .cat-3 { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; } /* Histórico/Monumentos */
+        .cat-4 { background: rgba(245, 158, 11, 0.2); color: #fde047; } /* Entretenimiento/Otros */
+        .cat-5 { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; } /* Atracciones */
+
+        .btn-delete {
+            background: transparent;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            padding: 0.25rem;
+            font-size: 1rem;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .btn-delete:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        /* Modal styling */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: #111827;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 500px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: modalScale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalScale {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.75rem;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        /* Status UI Component */
+        .status-panel {
+            text-align: center;
+            padding: 2rem;
+            display: none;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(99, 102, 241, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status-title {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-message {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-job-id {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            padding: 0.4rem 0.8rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            display: inline-block;
+        }
+
+        /* Results Visualization */
+        .results-section {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-header {
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Pareto Front Solutions Cards */
+        .solutions-deck {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .solution-card {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .solution-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .solution-card:hover {
+            background: rgba(30, 41, 59, 0.6);
+            border-color: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .solution-card.selected {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.1);
+        }
+
+        .solution-card.selected::before {
+            background: var(--primary);
+        }
+
+        .sol-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .sol-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .sol-metrics {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .sol-metric-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .sol-metric-label {
+            color: var(--text-secondary);
+        }
+
+        .sol-metric-value {
+            font-weight: 700;
+        }
+
+        .value-profit {
+            color: var(--accent-green);
+        }
+
+        .value-time {
+            color: var(--accent-cyan);
+        }
+
+        /* Itinerary Tab Layout */
+        .itinerary-view {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 2rem;
+            margin-top: 1.5rem;
+            background: rgba(15, 23, 42, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .itinerary-view {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+
+        .day-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .day-tabs {
+                flex-direction: row;
+                overflow-x: auto;
+                padding-bottom: 0.5rem;
+            }
+        }
+
+        .day-tab {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            padding: 0.9rem 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .day-tab:hover {
+            background: rgba(255, 255, 255, 0.03);
+            color: #fff;
+        }
+
+        .day-tab.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+        }
+
+        /* Timeline Route */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0.5rem;
+            left: 5px;
+            width: 2px;
+            height: calc(100% - 1rem);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .timeline-item {
+            position: relative;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            transition: var(--transition);
+        }
+
+        .timeline-item:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.6);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.35rem;
+            top: 1.25rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            border: 2px solid var(--bg-color);
+            z-index: 2;
+            transition: var(--transition);
+        }
+
+        .timeline-item.active-poi::before {
+            background: var(--accent-cyan);
+            box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.2);
+        }
+
+        .timeline-item.hotel-poi::before {
+            background: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-glow);
+        }
+
+        .timeline-poi-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .timeline-poi-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .timeline-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            padding-top: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        .timeline-detail-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .timeline-detail-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .timeline-detail-value {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 0.1rem;
+        }
+
+        .empty-day {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        /* Tabbed Results Navigation */
+        .results-tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0.75rem 1.25rem;
+            transition: var(--transition);
+            border-bottom: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .results-tab-btn:hover {
+            color: #fff;
+        }
+
+        .results-tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .results-tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .results-tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header>
+            <h1>Rutas Turísticas Inteligentes CDMX</h1>
+            <p>Generación de itinerarios turísticos personalizados respetando restricciones de tiempo, categorías y ventanas de apertura con optimización asíncrona multiobjetivo.</p>
+        </header>
+        
+        <!-- Main Dashboard Layout -->
+        <div class="dashboard-grid">
+            
+            <!-- Sidebar: Parameters Panel -->
+            <div class="glass-card">
+                <div class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    Restricciones del Viaje
+                </div>
+                
+                <form id="opt-form">
+                    
+                    <!-- Days -->
+                    <div class="form-group">
+                        <label for="days">Días del Itinerario</label>
+                        <input type="number" id="days" class="form-control" value="3" min="1" max="7" required>
+                    </div>
+                    
+                    <!-- Start Time -->
+                    <div class="form-group">
+                        <label for="start_time">Hora de Inicio (Minuto)</label>
+                        <select id="start_time" class="form-control">
+                            <option value="420">07:00 AM (420 min)</option>
+                            <option value="480" selected>08:00 AM (480 min)</option>
+                            <option value="540">09:00 AM (540 min)</option>
+                            <option value="600">10:00 AM (600 min)</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Max Time budget (t_max) -->
+                    <div class="form-group">
+                        <label for="t_max">Presupuesto de Tiempo (Minutos/Día)</label>
+                        <input type="number" id="t_max" class="form-control" value="660" min="120" max="1440" required>
+                        <small style="font-size:0.75rem; color:var(--text-secondary); margin-top:0.25rem; display:block;">
+                            Ej: 660 minutos equivale a 11 horas de recorrido máximo diario.
+                        </small>
+                    </div>
+                    
+                    <!-- Max per category -->
+                    <div class="form-group">
+                        <label for="max_per_category">Máximo por Categoría / Día</label>
+                        <input type="number" id="max_per_category" class="form-control" value="3" min="1" max="5" required>
+                    </div>
+                    
+                    <!-- Algorithm selection -->
+                    <div class="form-group" style="margin-top: 1.5rem;">
+                        <label>Algoritmo de Optimización</label>
+                        <div class="algo-selector">
+                            
+                            <!-- Genetic Algorithm -->
+                            <div class="algo-option active" data-algo="genetic_algorithm">
+                                <div class="algo-option-details">
+                                    <span class="algo-name">Algoritmo Genético (NSGA-II)</span>
+                                    <span class="algo-desc">Optimización evolutiva del Frente de Pareto.</span>
+                                </div>
+                                <span class="badge badge-active">Activo</span>
+                            </div>
+                            
+                            <!-- PSO -->
+                            <div class="algo-option disabled" data-algo="pso">
+                                <div class="algo-option-details">
+                                    <span class="algo-name">Optimización por Enjambre (PSO)</span>
+                                    <span class="algo-desc">Metaheurística inspirada en bandadas.</span>
+                                </div>
+                                <span class="badge badge-disabled">Próximamente</span>
+                            </div>
+                            
+                            <!-- Clonal Selection -->
+                            <div class="algo-option disabled" data-algo="clonal">
+                                <div class="algo-option-details">
+                                    <span class="algo-name">Selección Clonal (AIS)</span>
+                                    <span class="algo-desc">Basado en el sistema inmunológico.</span>
+                                </div>
+                                <span class="badge badge-disabled">Próximamente</span>
+                            </div>
+                            
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn" id="btn-submit">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Generar Itinerario
+                    </button>
+                    
+                </form>
+            </div>
+            
+            <!-- Center Panel: POIs list / Execution State / Results Visualization -->
+            <div class="glass-card">
+                
+                <!-- POIs Management Section (Shown initially) -->
+                <div id="pois-section" class="pois-container">
+                    <div class="pois-header">
+                        <h3>Puntos de Interés Disponibles (CDMX)</h3>
+                        <button class="btn btn-outline" onclick="openAddPoiModal()">+ Añadir POI</button>
+                    </div>
+                    
+                    <div class="poi-table-wrapper">
+                        <table class="poi-table" id="poi-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Categoría</th>
+                                    <th>Coordenadas GPS</th>
+                                    <th>Ventana Horaria</th>
+                                    <th>Servicio (Min)</th>
+                                    <th>Atractivo (Profit)</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Dinámico -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <small style="color:var(--text-muted); font-size:0.75rem;">
+                        * El primer POI en la lista (ID 0) siempre se asume como el <strong>Hotel de Origen</strong> y Punto de Depósito (Profit = 0 y Servicio = 0).
+                    </small>
+                </div>
+                
+                <!-- Status Panel (Shown during execution) -->
+                <div id="status-panel" class="status-panel">
+                    <div class="spinner"></div>
+                    <h3 class="status-title" id="status-title">Procesando Itinerario...</h3>
+                    <p class="status-message" id="status-message">FastAPI ha recibido la solicitud y ha delegado la tarea asíncrona a los workers de Celery.</p>
+                    <div>
+                        <span class="status-job-id" id="status-job-id">ID: --</span>
+                    </div>
+                </div>
+                
+                <!-- Results View (Shown when complete) -->
+                <div id="results-section" class="results-section">
+                    <div class="results-header">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h3 style="font-size: 1.5rem;">Resultados de Optimización (NSGA-II)</h3>
+                            <button class="btn btn-outline" onclick="resetApp()">Nueva Consulta</button>
+                        </div>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.25rem;">
+                            El algoritmo multiobjetivo encontró múltiples soluciones equilibradas (atractivo turístico total vs. tiempo de viaje).
+                        </p>
+                    </div>
+
+                    <!-- Navigation Tabs -->
+                    <div class="results-navigation-tabs" style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.25rem;">
+                        <button class="results-tab-btn active" onclick="switchResultsTab('list')" id="tab-btn-list">
+                            📋 Lista de Itinerarios
+                        </button>
+                        <button class="results-tab-btn" onclick="switchResultsTab('chart')" id="tab-btn-chart">
+                            📊 Gráfica Frente de Pareto
+                        </button>
+                    </div>
+
+                    <!-- Tab 1: Solutions List & Timeline -->
+                    <div id="results-tab-list-content" class="results-tab-content active">
+                        <!-- Pareto Cards -->
+                        <div class="solutions-deck" id="solutions-deck">
+                            <!-- Dinámico -->
+                        </div>
+                        
+                        <!-- Selected Route Timeline Detailed Breakdown -->
+                        <div class="results-header" style="border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 1.5rem; margin-top: 2rem;">
+                            <h4 style="font-size: 1.3rem;">Desglose del Itinerario Seleccionado</h4>
+                        </div>
+                        
+                        <div class="itinerary-view">
+                            <!-- Day tabs -->
+                            <div class="day-tabs" id="day-tabs">
+                                <!-- Dinámico -->
+                            </div>
+                            
+                            <!-- Timeline -->
+                            <div class="timeline" id="timeline-container">
+                                <!-- Dinámico -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Visual Chart -->
+                    <div id="results-tab-chart-content" class="results-tab-content">
+                        <div class="glass-card" style="padding: 2rem; background: rgba(15, 23, 42, 0.4);">
+                            <h4 style="font-size: 1.25rem; margin-bottom: 0.75rem; color: #fff;">Distribución del Frente de Pareto</h4>
+                            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.5rem;">
+                                Esta gráfica interactiva representa las soluciones del Frente de Pareto. Los puntos situados más hacia el extremo <strong>superior-izquierdo</strong> tienen el mejor rendimiento (mayor ganancia de atractivo y menor tiempo de traslado).
+                                <br><strong style="color:var(--primary);">Tip:</strong> Haz clic en cualquier punto para seleccionarlo directamente y ver su itinerario detallado.
+                            </p>
+                            <div style="position: relative; height: 380px; width: 100%;">
+                                <canvas id="paretoChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+        </div>
+        
+    </div>
+
+    <!-- Modal: Add POI -->
+    <div class="modal" id="add-poi-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Añadir Punto de Interés</h3>
+                <button class="modal-close" onclick="closeAddPoiModal()">&times;</button>
+            </div>
+            <form id="add-poi-form" onsubmit="handleAddPoiSubmit(event)">
+                <div class="form-group">
+                    <label for="new_poi_name">Nombre del POI</label>
+                    <input type="text" id="new_poi_name" class="form-control" placeholder="Ej. Templo Mayor" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="new_poi_cat">Categoría</label>
+                        <select id="new_poi_cat" class="form-control">
+                            <option value="1">Cultural (1)</option>
+                            <option value="2">Parques (2)</option>
+                            <option value="3">Histórico (3)</option>
+                            <option value="4">Entretenimiento (4)</option>
+                            <option value="5">Atracciones (5)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="new_poi_profit">Ganancia (Profit)</label>
+                        <input type="number" id="new_poi_profit" class="form-control" value="15.0" step="0.5" min="0" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="new_poi_lat">Latitud</label>
+                        <input type="number" id="new_poi_lat" class="form-control" value="19.43" step="0.000001" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new_poi_lon">Longitud</label>
+                        <input type="number" id="new_poi_lon" class="form-control" value="-99.13" step="0.000001" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="new_poi_open">Apertura (Minuto)</label>
+                        <input type="number" id="new_poi_open" class="form-control" value="540" min="0" max="1440" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new_poi_close">Cierre (Minuto)</label>
+                        <input type="number" id="new_poi_close" class="form-control" value="1080" min="0" max="1440" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="new_poi_service">Tiempo de Servicio (Minutos)</label>
+                    <input type="number" id="new_poi_service" class="form-control" value="90" min="0" required>
+                </div>
+                
+                <div class="modal-buttons">
+                    <button type="button" class="btn btn-outline" onclick="closeAddPoiModal()" style="width: 50%;">Cancelar</button>
+                    <button type="submit" class="btn" style="width: 50%;">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Default POIs (CDMX 50 key attractions + 1 hotel origin)
+        let pois = [
+            {
+                "poi_no": 0,
+                "poi_name": "Hotel de Origen",
+                "category": 0,
+                "latitude": 19.4356,
+                "longitude": -99.1412,
+                "opened": 0,
+                "closed": 1440,
+                "service_time": 0,
+                "profit": 0.0
+            },
+            {
+                "poi_no": 1,
+                "poi_name": "Museo Nacional de Antropología",
+                "category": 1,
+                "latitude": 19.4260,
+                "longitude": -99.1862,
+                "opened": 540,
+                "closed": 1020,
+                "service_time": 120,
+                "profit": 25.0
+            },
+            {
+                "poi_no": 2,
+                "poi_name": "Castillo de Chapultepec",
+                "category": 3,
+                "latitude": 19.4204,
+                "longitude": -99.1818,
+                "opened": 540,
+                "closed": 1020,
+                "service_time": 90,
+                "profit": 20.0
+            },
+            {
+                "poi_no": 3,
+                "poi_name": "Zócalo y Catedral Metropolitana",
+                "category": 3,
+                "latitude": 19.4326,
+                "longitude": -99.1332,
+                "opened": 420,
+                "closed": 1320,
+                "service_time": 90,
+                "profit": 10.0
+            },
+            {
+                "poi_no": 4,
+                "poi_name": "Palacio de Bellas Artes",
+                "category": 1,
+                "latitude": 19.4352,
+                "longitude": -99.1412,
+                "opened": 600,
+                "closed": 1140,
+                "service_time": 60,
+                "profit": 15.0
+            },
+            {
+                "poi_no": 5,
+                "poi_name": "Coyoacán (Centro Histórico)",
+                "category": 3,
+                "latitude": 19.3496,
+                "longitude": -99.1624,
+                "opened": 480,
+                "closed": 1320,
+                "service_time": 120,
+                "profit": 15.0
+            },
+            {
+                "poi_no": 6,
+                "poi_name": "Basílica de Guadalupe",
+                "category": 5,
+                "latitude": 19.4848,
+                "longitude": -99.1176,
+                "opened": 480,
+                "closed": 1200,
+                "service_time": 90,
+                "profit": 18.0
+            },
+            {
+                "poi_no": 7,
+                "poi_name": "Xochimilco (Trajineras)",
+                "category": 2,
+                "latitude": 19.2625,
+                "longitude": -99.1026,
+                "opened": 540,
+                "closed": 1140,
+                "service_time": 150,
+                "profit": 22.0
+            },
+            {
+                "poi_no": 8,
+                "poi_name": "Monumento a la Revolución",
+                "category": 3,
+                "latitude": 19.4362,
+                "longitude": -99.1546,
+                "opened": 540,
+                "closed": 1200,
+                "service_time": 60,
+                "profit": 8.0
+            },
+            {
+                "poi_no": 9,
+                "poi_name": "Templo Mayor (Sitio Arqueológico)",
+                "category": 3,
+                "latitude": 19.4349,
+                "longitude": -99.1314,
+                "opened": 540,
+                "closed": 1020,
+                "service_time": 90,
+                "profit": 15.0
+            },
+            {
+                "poi_no": 10,
+                "poi_name": "Acuario Inbursa",
+                "category": 4,
+                "latitude": 19.4407,
+                "longitude": -99.2038,
+                "opened": 600,
+                "closed": 1080,
+                "service_time": 90,
+                "profit": 12.0
+            },
+            {
+                "poi_no": 11,
+                "poi_name": "Museo Soumaya",
+                "category": 1,
+                "latitude": 19.4407,
+                "longitude": -99.2046,
+                "opened": 630,
+                "closed": 1140,
+                "service_time": 120,
+                "profit": 18.0
+            },
+            {
+                "poi_no": 12,
+                "poi_name": "Ángel de la Independencia",
+                "category": 3,
+                "latitude": 19.4270,
+                "longitude": -99.1677,
+                "opened": 0,
+                "closed": 1440,
+                "service_time": 30,
+                "profit": 10.0
+            },
+            {
+                "poi_no": 13,
+                "poi_name": "Museo Frida Kahlo (Casa Azul)",
+                "category": 1,
+                "latitude": 19.3551,
+                "longitude": -99.1625,
+                "opened": 600,
+                "closed": 1080,
+                "service_time": 90,
+                "profit": 20.0
+            },
+            {
+                "poi_no": 14,
+                "poi_name": "Bosque de Chapultepec",
+                "category": 2,
+                "latitude": 19.4194,
+                "longitude": -99.1903,
+                "opened": 300,
+                "closed": 1080,
+                "service_time": 120,
+                "profit": 16.0
+            },
+            {
+                "poi_no": 15,
+                "poi_name": "Torre Latinoamericana",
+                "category": 5,
+                "latitude": 19.4339,
+                "longitude": -99.1406,
+                "opened": 540,
+                "closed": 1320,
+                "service_time": 60,
+                "profit": 15.0
+            },
+            {
+                "poi_no": 16,
+                "poi_name": "Museo de Arte Moderno",
+                "category": 1,
+                "latitude": 19.4221,
+                "longitude": -99.1797,
+                "opened": 612,
+                "closed": 1080,
+                "service_time": 90,
+                "profit": 14.0
+            },
+            {
+                "poi_no": 17,
+                "poi_name": "Museo Rufino Tamayo",
+                "category": 1,
+                "latitude": 19.4228,
+                "longitude": -99.1812,
+                "opened": 600,
+                "closed": 1080,
+                "service_time": 95,
+                "profit": 13.0
+            },
+            {
+                "poi_no": 18,
+                "poi_name": "Auditorio Nacional",
+                "category": 4,
+                "latitude": 19.4247,
+                "longitude": -99.1963,
+                "opened": 600,
+                "closed": 1200,
+                "service_time": 45,
+                "profit": 11.0
+            },
+            {
+                "poi_no": 19,
+                "poi_name": "Jardín Botánico de Chapultepec",
+                "category": 2,
+                "latitude": 19.4223,
+                "longitude": -99.1852,
+                "opened": 540,
+                "closed": 1020,
+                "service_time": 60,
+                "profit": 10.0
+            },
+            {
+                "poi_no": 20,
+                "poi_name": "Zoológico de Chapultepec",
+                "category": 2,
+                "latitude": 19.4239,
+                "longitude": -99.1901,
+                "opened": 540,
+                "closed": 990,
+                "service_time": 120,
+                "profit": 16.0
+            },
+            {
+                "poi_no": 21,
+                "poi_name": "Parque España",
+                "category": 2,
+                "latitude": 19.4124,
+                "longitude": -99.1685,
+                "opened": 0,
+                "closed": 1440,
+                "service_time": 45,
+                "profit": 8.0
+            },
+            {
+                "poi_no": 22,
+                "poi_name": "Parque México",
+                "category": 2,
+                "latitude": 19.4106,
+                "longitude": -99.1682,
+                "opened": 0,
+                "closed": 1440,
+                "service_time": 60,
+                "profit": 9.0
+            },
+            {
+                "poi_no": 23,
+                "poi_name": "Plaza Garibaldi (Mariachis)",
+                "category": 4,
+                "latitude": 19.4409,
+                "longitude": -99.1392,
+                "opened": 720,
+                "closed": 1440,
+                "service_time": 90,
+                "profit": 12.0
+            },
+            {
+                "poi_no": 24,
+                "poi_name": "Centro Cultural de España en México",
+                "category": 1,
+                "latitude": 19.4348,
+                "longitude": -99.1345,
+                "opened": 600,
+                "closed": 1260,
+                "service_time": 75,
+                "profit": 12.0
+            },
+            {
+                "poi_no": 25,
+                "poi_name": "Palacio Nacional",
+                "category": 3,
+                "latitude": 19.4322,
+                "longitude": -99.1312,
+                "opened": 600,
+                "closed": 1020,
+                "service_time": 90,
+                "profit": 16.0
+            },
+            {
+                "poi_no": 26,
+                "poi_name": "Museo de la Ciudad de México",
+                "category": 1,
+                "latitude": 19.4298,
+                "longitude": -99.1319,
+                "opened": 600,
+                "closed": 1080,
+                "service_time": 90,
+                "profit": 14.0
+            },
+            {
+                "poi_no": 27,
+                "poi_name": "Museo Franz Mayer",
+                "category": 1,
+                "latitude": 19.4369,
+                "longitude": -99.1432,
+                "opened": 600,
+                "closed": 1020,
+                "service_time": 80,
+                "profit": 15.0
+            },
+            {
+                "poi_no": 28,
+                "poi_name": "Alameda Central",
+                "category": 2,
+                "latitude": 19.4357,
+                "longitude": -99.1438,
+                "opened": 0,
+                "closed": 1440,
+                "service_time": 50,
+                "profit": 9.0
+            },
+            {
+                "poi_no": 29,
+                "poi_name": "Monumento a Álvaro Obregón",
+                "category": 3,
+                "latitude": 19.3468,
+                "longitude": -99.1822,
+                "opened": 0,
+                "closed": 1440,
+                "service_time": 30,
+                "profit": 7.0
+            },
+            {
+                "poi_no": 30,
+                "poi_name": "San Ángel (Plaza San Jacinto)",
+                "category": 3,
+                "latitude": 19.3475,
+                "longitude": -99.1914,
+                "opened": 540,
+                "closed": 1200,
+                "service_time": 90,
+                "profit": 14.0
+            },
+            {
+                "poi_no": 31,
+                "poi_name": "Museo Casa de León Trotsky",
+                "category": 1,
+                "latitude": 19.3575,
+                "longitude": -99.1597,
+                "opened": 600,
+                "closed": 1080,
+                "service_time": 80,
+                "profit": 14.0
+            },
+            {
+                "poi_no": 32,
+                "poi_name": "Museo de Historia Natural",
+                "category": 1,
+                "latitude": 19.4122,
+                "longitude": -99.1994,
+                "opened": 600,
+                "closed": 1020,
+                "service_time": 100,
+                "profit": 13.0
+            },
+            {
+                "poi_no": 33,
+                "poi_name": "Papalote Museo del Niño",
+                "category": 4,
+                "latitude": 19.4103,
+                "longitude": -99.1998,
+                "opened": 540,
+                "closed": 1080,
+                "service_time": 180,
+                "profit": 20.0
+            },
+            {
+                "poi_no": 34,
+                "poi_name": "Parque Lincoln (Polanco)",
+                "category": 2,
+                "latitude": 19.4297,
+                "longitude": -99.2023,
+                "opened": 0,
+                "closed": 1440,
+                "service_time": 40,
+                "profit": 8.0
+            },
+            {
+                "poi_no": 35,
+                "poi_name": "Museo Nacional de Arte (MUNAL)",
+                "category": 1,
+                "latitude": 19.4361,
+                "longitude": -99.1397,
+                "opened": 600,
+                "closed": 1050,
+                "service_time": 100,
+                "profit": 18.0
+            },
+            {
+                "poi_no": 36,
+                "poi_name": "Palacio de Correos de México",
+                "category": 3,
+                "latitude": 19.4359,
+                "longitude": -99.1398,
+                "opened": 480,
+                "closed": 1140,
+                "service_time": 40,
+                "profit": 12.0
+            },
+            {
+                "poi_no": 37,
+                "poi_name": "Museo Universitario Arte Contemporáneo",
+                "category": 1,
+                "latitude": 19.3142,
+                "longitude": -99.1867,
+                "opened": 600,
+                "closed": 1080,
+                "service_time": 120,
+                "profit": 15.0
+            },
+            {
+                "poi_no": 38,
+                "poi_name": "Espacio Escultórico UNAM",
+                "category": 2,
+                "latitude": 19.3117,
+                "longitude": -99.1824,
+                "opened": 480,
+                "closed": 1080,
+                "service_time": 60,
+                "profit": 14.0
+            },
+            {
+                "poi_no": 39,
+                "poi_name": "Jardín del Arte (Sullivan)",
+                "category": 2,
+                "latitude": 19.4332,
+                "longitude": -99.1620,
+                "opened": 480,
+                "closed": 1200,
+                "service_time": 50,
+                "profit": 8.0
+            },
+            {
+                "poi_no": 40,
+                "poi_name": "Mercado de Medellín (Roma)",
+                "category": 4,
+                "latitude": 19.4079,
+                "longitude": -99.1612,
+                "opened": 540,
+                "closed": 1140,
+                "service_time": 60,
+                "profit": 10.0
+            },
+            {
+                "poi_no": 41,
+                "poi_name": "Mercado de San Juan",
+                "category": 4,
+                "latitude": 19.4295,
+                "longitude": -99.1424,
+                "opened": 540,
+                "closed": 1020,
+                "service_time": 70,
+                "profit": 11.0
+            },
+            {
+                "poi_no": 42,
+                "poi_name": "Plaza Carso (Teatro Telcel)",
+                "category": 4,
+                "latitude": 19.4409,
+                "longitude": -99.2041,
+                "opened": 600,
+                "closed": 1380,
+                "service_time": 120,
+                "profit": 13.0
+            },
+            {
+                "poi_no": 43,
+                "poi_name": "Centro de la Imagen",
+                "category": 1,
+                "latitude": 19.4278,
+                "longitude": -99.1492,
+                "opened": 660,
+                "closed": 1080,
+                "service_time": 60,
+                "profit": 10.0
+            },
+            {
+                "poi_no": 44,
+                "poi_name": "Biblioteca Vasconcelos",
+                "category": 5,
+                "latitude": 19.4478,
+                "longitude": -99.1508,
+                "opened": 510,
+                "closed": 1170,
+                "service_time": 80,
+                "profit": 18.0
+            },
+            {
+                "poi_no": 45,
+                "poi_name": "Kiosco Morisco (Santa María la Ribera)",
+                "category": 3,
+                "latitude": 19.4492,
+                "longitude": -99.1573,
+                "opened": 0,
+                "closed": 1440,
+                "service_time": 40,
+                "profit": 11.0
+            },
+            {
+                "poi_no": 46,
+                "poi_name": "Parque Hundido",
+                "category": 2,
+                "latitude": 19.3783,
+                "longitude": -99.1789,
+                "opened": 0,
+                "closed": 1440,
+                "service_time": 60,
+                "profit": 9.0
+            },
+            {
+                "poi_no": 47,
+                "poi_name": "Cineteca Nacional",
+                "category": 4,
+                "latitude": 19.3607,
+                "longitude": -99.1672,
+                "opened": 660,
+                "closed": 1380,
+                "service_time": 130,
+                "profit": 15.0
+            },
+            {
+                "poi_no": 48,
+                "poi_name": "Planetario Luis Enrique Erro",
+                "category": 5,
+                "latitude": 19.5023,
+                "longitude": -99.1432,
+                "opened": 600,
+                "closed": 1020,
+                "service_time": 90,
+                "profit": 13.0
+            },
+            {
+                "poi_no": 49,
+                "poi_name": "Zoológico de San Juan de Aragón",
+                "category": 2,
+                "latitude": 19.4623,
+                "longitude": -99.0789,
+                "opened": 540,
+                "closed": 960,
+                "service_time": 120,
+                "profit": 13.0
+            },
+            {
+                "poi_no": 50,
+                "poi_name": "Gran Hotel de la Ciudad de México",
+                "category": 5,
+                "latitude": 19.4323,
+                "longitude": -99.1342,
+                "opened": 0,
+                "closed": 1440,
+                "service_time": 30,
+                "profit": 14.0
+            }
+        ];
+
+        // Global State variables
+        let selectedSolution = null;
+        let selectedDay = 1;
+        let pollingInterval = null;
+        let paretoChartInstance = null; // Chart instance for Pareto visualization
+
+        // On document loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPoiTable();
+            
+            // Set up form submission handler
+            document.getElementById('opt-form').addEventListener('submit', handleFormSubmit);
+        });
+
+        // Category formatting helper
+        function getCategoryLabel(catId) {
+            const labels = {
+                0: "Hotel (Origen)",
+                1: "Cultural / Museos",
+                2: "Naturaleza / Parques",
+                3: "Histórico / Monumentos",
+                4: "Entretenimiento",
+                5: "Atracciones"
+            };
+            return labels[catId] || `Categoría ${catId}`;
+        }
+
+        // Render POI Table
+        function renderPoiTable() {
+            const tbody = document.querySelector('#poi-table tbody');
+            tbody.innerHTML = '';
+            
+            pois.forEach((poi, index) => {
+                const tr = document.createElement('tr');
+                
+                // Formatear ventana de tiempo a legible (ej: 09:00 - 18:00)
+                const formatTime = (min) => {
+                    const h = Math.floor(min / 60);
+                    const m = min % 60;
+                    return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+                };
+                
+                tr.innerHTML = `
+                    <td><strong>${poi.poi_no}</strong></td>
+                    <td>${poi.poi_name}</td>
+                    <td><span class="cat-badge cat-${poi.category}">${getCategoryLabel(poi.category)}</span></td>
+                    <td><span style="color:var(--text-muted); font-size:0.75rem;">${poi.latitude.toFixed(4)}, ${poi.longitude.toFixed(4)}</span></td>
+                    <td>${formatTime(poi.opened)} - ${formatTime(poi.closed)}</td>
+                    <td>${poi.service_time} min</td>
+                    <td><span style="color:var(--accent-green); font-weight:700;">${poi.profit.toFixed(1)}</span></td>
+                    <td>
+                        ${index === 0 ? '<span style="color:var(--text-muted);">Inmutable</span>' : `
+                            <button class="btn-delete" onclick="deletePoi(${poi.poi_no})" title="Eliminar POI">&times;</button>
+                        `}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Add POI Modal Handlers
+        function openAddPoiModal() {
+            document.getElementById('add-poi-modal').style.display = 'flex';
+        }
+
+        function closeAddPoiModal() {
+            document.getElementById('add-poi-modal').style.display = 'none';
+            document.getElementById('add-poi-form').reset();
+        }
+
+        function handleAddPoiSubmit(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('new_poi_name').value;
+            const category = parseInt(document.getElementById('new_poi_cat').value);
+            const profit = parseFloat(document.getElementById('new_poi_profit').value);
+            const latitude = parseFloat(document.getElementById('new_poi_lat').value);
+            const longitude = parseFloat(document.getElementById('new_poi_lon').value);
+            const opened = parseInt(document.getElementById('new_poi_open').value);
+            const closed = parseInt(document.getElementById('new_poi_close').value);
+            const service_time = parseInt(document.getElementById('new_poi_service').value);
+            
+            // Generar nuevo ID para el POI
+            const maxId = Math.max(...pois.map(p => p.poi_no), 0);
+            const new_poi = {
+                poi_no: maxId + 1,
+                poi_name: name,
+                category,
+                latitude,
+                longitude,
+                opened,
+                closed,
+                service_time,
+                profit
+            };
+            
+            pois.push(new_poi);
+            renderPoiTable();
+            closeAddPoiModal();
+        }
+
+        // Delete POI
+        function deletePoi(poiNo) {
+            pois = pois.filter(p => p.poi_no !== poiNo);
+            renderPoiTable();
+        }
+
+        // Submit optimized job request to FastAPI
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            // Extract Constraints
+            const constraints = {
+                days: parseInt(document.getElementById('days').value),
+                start_time: parseInt(document.getElementById('start_time').value),
+                t_max: parseInt(document.getElementById('t_max').value),
+                max_per_category: parseInt(document.getElementById('max_per_category').value)
+            };
+            
+            // Build Payload
+            const payload = {
+                constraints,
+                poi_data: pois
+            };
+            
+            // UI view state transition
+            document.getElementById('pois-section').style.display = 'none';
+            const statusPanel = document.getElementById('status-panel');
+            statusPanel.style.display = 'block';
+            
+            document.getElementById('status-title').innerText = 'Encolando Tarea...';
+            document.getElementById('status-message').innerText = 'Conectando con FastAPI Gateway para registrar la tarea de optimización en la cola de Redis...';
+            document.getElementById('btn-submit').disabled = true;
+            
+            try {
+                // Post request to FastAPI
+                const response = await fetch('/itineraries/solve', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Error en el servidor API: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                const jobId = data.job_id;
+                
+                document.getElementById('status-job-id').innerText = `ID: ${jobId}`;
+                document.getElementById('status-title').innerText = 'Tarea Encolada';
+                document.getElementById('status-message').innerText = 'El algoritmo genético está siendo procesado en segundo plano por los workers de Celery. Consultando estado...';
+                
+                // Start status polling
+                startPolling(jobId);
+                
+            } catch (err) {
+                console.error(err);
+                alert(`Error al iniciar la optimización: ${err.message}`);
+                resetApp();
+            }
+        }
+
+        // Polling loop for job state
+        function startPolling(jobId) {
+            if (pollingInterval) clearInterval(pollingInterval);
+            
+            pollingInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/itineraries/status/${jobId}`);
+                    
+                    if (!response.ok) {
+                        throw new Error("Error al obtener estado");
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.status === 'RUNNING') {
+                        document.getElementById('status-title').innerText = 'Optimizando Rutas...';
+                        document.getElementById('status-message').innerText = 'Los workers de Celery han extraído la tarea. Se está ejecutando el ciclo evolutivo NSGA-II con Elitismo y Crowding Distance (Generaciones: 80, Población: 60).';
+                    } else if (data.status === 'COMPLETED') {
+                        clearInterval(pollingInterval);
+                        displayResults(data.pareto_front_solutions);
+                    } else if (data.status === 'FAILED') {
+                        clearInterval(pollingInterval);
+                        alert(`La tarea falló: ${data.error || 'Error desconocido'}`);
+                        resetApp();
+                    }
+                    
+                } catch (err) {
+                    console.error(err);
+                }
+            }, 1500); // Poll every 1.5 seconds
+        }
+
+        // Reset state
+        function resetApp() {
+            if (pollingInterval) clearInterval(pollingInterval);
+            document.getElementById('pois-section').style.display = 'block';
+            document.getElementById('status-panel').style.display = 'none';
+            document.getElementById('results-section').style.display = 'none';
+            document.getElementById('btn-submit').disabled = false;
+            if (paretoChartInstance) {
+                paretoChartInstance.destroy();
+                paretoChartInstance = null;
+            }
+        }
+
+        // Tab switcher for results view
+        function switchResultsTab(tabName) {
+            // Remove active class from buttons
+            document.querySelectorAll('.results-tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tab-btn-${tabName}`).classList.add('active');
+            
+            // Toggle visibility of content
+            document.querySelectorAll('.results-tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(`results-tab-${tabName}-content`).classList.add('active');
+            
+            // Re-render chart size for proper canvas scaling
+            if (tabName === 'chart' && paretoChartInstance) {
+                paretoChartInstance.resize();
+            }
+        }
+
+        // Render interactive Pareto Front Chart.js scatter plot
+        function renderParetoChart(solutions) {
+            const ctx = document.getElementById('paretoChart').getContext('2d');
+            
+            // Format data points for Chart.js
+            const chartData = solutions.map(sol => ({
+                x: sol.objectives_vector.total_travel_time_minutes,
+                y: sol.objectives_vector.total_profit,
+                solId: sol.solution_id,
+                solution: sol
+            }));
+            
+            // Sort data points to draw a connected line in the pareto front
+            const sortedDataForLine = [...chartData].sort((a, b) => a.x - b.x);
+
+            if (paretoChartInstance) {
+                paretoChartInstance.destroy();
+            }
+            
+            paretoChartInstance = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Soluciones del Frente de Pareto',
+                            data: chartData,
+                            backgroundColor: 'rgba(99, 102, 241, 0.85)',
+                            borderColor: '#6366f1',
+                            borderWidth: 2,
+                            pointRadius: 8,
+                            pointHoverRadius: 11,
+                            showLine: false,
+                            zIndex: 10
+                        },
+                        {
+                            label: 'Frontera de Pareto (NSGA-II)',
+                            data: sortedDataForLine,
+                            borderColor: 'rgba(6, 182, 212, 0.55)',
+                            borderWidth: 2.5,
+                            pointRadius: 0,
+                            showLine: true,
+                            fill: false,
+                            lineTension: 0.15,
+                            zIndex: 5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#94a3b8',
+                                font: {
+                                    family: "'Plus Jakarta Sans', sans-serif",
+                                    size: 11
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#fff',
+                            bodyColor: '#e2e8f0',
+                            borderColor: 'rgba(255, 255, 255, 0.1)',
+                            borderWidth: 1,
+                            padding: 10,
+                            callbacks: {
+                                label: function(context) {
+                                    const raw = context.raw;
+                                    if (raw.solId) {
+                                        return `Solución #${raw.solId}: Beneficio = ${raw.y.toFixed(1)} pts, Tiempo = ${raw.x.toFixed(1)} min`;
+                                    }
+                                    return `Punto de Frontera`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Costo: Tiempo de Viaje (Minutos Totales)',
+                                color: '#94a3b8',
+                                font: {
+                                    family: "'Outfit', sans-serif",
+                                    weight: '600',
+                                    size: 12
+                                }
+                            },
+                            ticks: { color: '#64748b' },
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Beneficio: Atractivo Turístico (Puntos)',
+                                color: '#94a3b8',
+                                font: {
+                                    family: "'Outfit', sans-serif",
+                                    weight: '600',
+                                    size: 12
+                                }
+                            },
+                            ticks: { color: '#64748b' },
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                        }
+                    },
+                    onClick: (e, elements) => {
+                        if (elements.length > 0) {
+                            const firstEl = elements[0];
+                            const datasetIdx = firstEl.datasetIndex;
+                            if (datasetIdx === 0) { // Clicked on a scatter point
+                                const dataPointIdx = firstEl.index;
+                                const clickedPoint = chartData[dataPointIdx];
+                                if (clickedPoint && clickedPoint.solution) {
+                                    // Select solution and switch to list tab
+                                    selectSolution(clickedPoint.solution);
+                                    switchResultsTab('list');
+                                    
+                                    // Scroll card into view
+                                    const cardEl = document.getElementById(`sol-card-${clickedPoint.solId}`);
+                                    if (cardEl) {
+                                        cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Display results when GA completes
+        function displayResults(solutions) {
+            document.getElementById('status-panel').style.display = 'none';
+            document.getElementById('results-section').style.display = 'block';
+            
+            // Switch to list tab initially
+            switchResultsTab('list');
+
+            const deck = document.getElementById('solutions-deck');
+            deck.innerHTML = '';
+            
+            if (!solutions || solutions.length === 0) {
+                deck.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-secondary); padding: 2rem;">No se encontraron soluciones factibles. Intente incrementando el presupuesto de tiempo o reduciendo restricciones.</p>';
+                return;
+            }
+            
+            // Render solutions cards
+            solutions.forEach((sol) => {
+                const totalSpots = sol.itinerary_schedule.reduce((sum, d) => sum + d.route_sequence.length, 0);
+                
+                const card = document.createElement('div');
+                card.className = 'solution-card';
+                card.id = `sol-card-${sol.solution_id}`;
+                card.onclick = () => selectSolution(sol);
+                
+                card.innerHTML = `
+                    <div class="sol-header">
+                        <span class="sol-title">Solución #${sol.solution_id}</span>
+                        <span class="badge badge-active" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">Frente 1</span>
+                    </div>
+                    <div class="sol-metrics">
+                        <div class="sol-metric-item">
+                            <span class="sol-metric-label">Atractivo Total:</span>
+                            <span class="sol-metric-value value-profit">${sol.objectives_vector.total_profit.toFixed(1)} pts</span>
+                        </div>
+                        <div class="sol-metric-item">
+                            <span class="sol-metric-label">Tiempo de Viaje:</span>
+                            <span class="sol-metric-value value-time">${sol.objectives_vector.total_travel_time_minutes.toFixed(1)} min</span>
+                        </div>
+                        <div class="sol-metric-item">
+                            <span class="sol-metric-label">Puntos Visitados:</span>
+                            <span class="sol-metric-value">${totalSpots} sitios</span>
+                        </div>
+                    </div>
+                `;
+                
+                deck.appendChild(card);
+            });
+            
+            // Render the Pareto Chart
+            renderParetoChart(solutions);
+
+            // Select first solution by default
+            selectSolution(solutions[0]);
+        }
+
+        // Selection of a specific pareto solution
+        function selectSolution(sol) {
+            // Remove previous active classes
+            document.querySelectorAll('.solution-card').forEach(c => c.classList.remove('selected'));
+            
+            const card = document.getElementById(`sol-card-${sol.solution_id}`);
+            if (card) card.classList.add('selected');
+            
+            selectedSolution = sol;
+            
+            // Render day tabs
+            const tabsContainer = document.getElementById('day-tabs');
+            tabsContainer.innerHTML = '';
+            
+            sol.itinerary_schedule.forEach((daySchedule) => {
+                const tab = document.createElement('div');
+                tab.className = `day-tab ${daySchedule.day === selectedDay ? 'active' : ''}`;
+                tab.innerText = `Día ${daySchedule.day}`;
+                tab.onclick = () => selectDayTab(daySchedule.day);
+                tabsContainer.appendChild(tab);
+            });
+            
+            renderTimeline();
+        }
+
+        // Day tab switcher
+        function selectDayTab(dayNum) {
+            selectedDay = dayNum;
+            document.querySelectorAll('.day-tab').forEach((tab, index) => {
+                if (index === (dayNum - 1)) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            renderTimeline();
+        }
+
+        // Render detailed itinerary timeline
+        function renderTimeline() {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = '';
+            
+            if (!selectedSolution) return;
+            
+            const daySchedule = selectedSolution.itinerary_schedule.find(d => d.day === selectedDay);
+            
+            if (!daySchedule || !daySchedule.route_sequence || daySchedule.route_sequence.length === 0) {
+                container.innerHTML = '<div class="empty-day"><h3>Día Libre</h3><p style="color:var(--text-secondary); font-size:0.9rem; margin-top:0.5rem;">No hay visitas programadas en la ruta para este día.</p></div>';
+                return;
+            }
+            
+            // Insert Hotel de salida
+            const start_time_str = document.getElementById('start_time').value;
+            const h = Math.floor(start_time_str / 60);
+            const m = start_time_str % 60;
+            const time_formatted = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+            
+            // Origin item
+            const hotelItem = document.createElement('div');
+            hotelItem.className = 'timeline-item hotel-poi';
+            hotelItem.innerHTML = `
+                <div class="timeline-poi-title">
+                    <span class="timeline-poi-name">Hotel de Salida</span>
+                    <span class="cat-badge cat-0">Origen</span>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.85rem;">Punto de inicio del itinerario y partida del viajero.</p>
+                <div class="timeline-details">
+                    <div class="timeline-detail-box">
+                        <span class="timeline-detail-label">Hora Salida</span>
+                        <span class="timeline-detail-value">${time_formatted}</span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(hotelItem);
+            
+            // Render sequentially POIs in path
+            daySchedule.route_sequence.forEach((seq) => {
+                const item = document.createElement('div');
+                item.className = 'timeline-item active-poi';
+                
+                // Hallar la categoría del POI
+                const poiObj = pois.find(p => p.poi_no === seq.poi_id);
+                const catId = poiObj ? poiObj.category : 1;
+                
+                // Calcular tiempo de espera si llegó antes de abrir
+                const arrival_mins = parseHHMM(seq.arrival_time);
+                const service_mins = parseHHMM(seq.start_service_time);
+                const wait_time = service_mins - arrival_mins;
+                
+                item.innerHTML = `
+                    <div class="timeline-poi-title">
+                        <span class="timeline-poi-name">${seq.poi_name}</span>
+                        <span class="cat-badge cat-${catId}">${getCategoryLabel(catId)}</span>
+                    </div>
+                    <div class="timeline-details">
+                        <div class="timeline-detail-box">
+                            <span class="timeline-detail-label">Llegada</span>
+                            <span class="timeline-detail-value" style="color:var(--accent-cyan);">${seq.arrival_time}</span>
+                        </div>
+                        <div class="timeline-detail-box">
+                            <span class="timeline-detail-label">Espera</span>
+                            <span class="timeline-detail-value">${wait_time > 0 ? `<span style="color:var(--accent-orange);">${wait_time} min</span>` : '0 min'}</span>
+                        </div>
+                        <div class="timeline-detail-box">
+                            <span class="timeline-detail-label">Servicio</span>
+                            <span class="timeline-detail-value">${seq.service_duration_minutes} min</span>
+                        </div>
+                        <div class="timeline-detail-box">
+                            <span class="timeline-detail-label">Salida</span>
+                            <span class="timeline-detail-value" style="color:#a855f7;">${seq.departure_time}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+            
+            // Insert Hotel de retorno final
+            const hotelArrivalTime = daySchedule.hotel_arrival_time || (daySchedule.route_sequence.length > 0 ? daySchedule.route_sequence[daySchedule.route_sequence.length - 1].departure_time : time_formatted);
+            
+            const returnItem = document.createElement('div');
+            returnItem.className = 'timeline-item hotel-poi';
+            returnItem.innerHTML = `
+                <div class="timeline-poi-title">
+                    <span class="timeline-poi-name">Hotel (Retorno)</span>
+                    <span class="cat-badge cat-0">Destino Final</span>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.85rem;">Retorno al depósito de descanso y cierre de la jornada con el trayecto de traslado incluido.</p>
+                <div class="timeline-details">
+                    <div class="timeline-detail-box">
+                        <span class="timeline-detail-label">Llegada Hotel</span>
+                        <span class="timeline-detail-value" style="color: var(--primary); font-weight: 800;">${hotelArrivalTime}</span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(returnItem);
+        }
+
+        // Helper string parse HH:MM to minutes
+        function parseHHMM(timeStr) {
+            const parts = timeStr.split(':');
+            return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+        }
+    </script>
+</body>
+</html>

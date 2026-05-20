@@ -1,7 +1,6 @@
 def obtener_franja_horaria(tiempo_minutos):
     """
-    Dada la hora actual de simulación (en minutos), retorna el ID de la franja horaria:
-    El tiempo 0 del simulador equivale a las 8:00 AM (480 minutos).
+    Dada la hora actual de simulación (en minutos desde la medianoche), retorna el ID de la franja horaria:
     
     Franjas (basadas en minutos del día):
     0: Madrugada (0-419 y 1260-1439) [21:00 - 6:59]
@@ -9,7 +8,7 @@ def obtener_franja_horaria(tiempo_minutos):
     2: Mediodía (600-1019)           [10:00 - 16:59]
     3: Pico Nocturno (1020-1259)     [17:00 - 20:59]
     """
-    minuto_del_dia = (tiempo_minutos + 480) % 1440
+    minuto_del_dia = int(tiempo_minutos) % 1440
     
     if 420 <= minuto_del_dia <= 599:
         return 1
@@ -20,13 +19,13 @@ def obtener_franja_horaria(tiempo_minutos):
     else:
         return 0
 
-def calcular_fitness_individuo(individuo, df, matriz_distancias):
+def calcular_fitness_individuo(individuo, df, matriz_distancias, start_time=480):
     """
     Calcula el fitness de un individuo evaluando sus dos objetivos.
     Retorna una tupla o vector (profit_total, costo_total).
     
     - Profit (Maximizar): Suma del profit de todos los nodos visitados en el itinerario.
-    - Costo (Minimizar): Suma de la distancia total recorrida sometida a los pesos de TDVRP.
+    - Costo (Minimizar): Suma de la distancia total recorrida (o tiempo total) sometida a los pesos de TDVRP.
     """
     profits = df['PROFIT'].values
     opened = df['OPENED'].values
@@ -40,7 +39,7 @@ def calcular_fitness_individuo(individuo, df, matriz_distancias):
         if not ruta:
             continue
             
-        tiempo_actual = 0.0
+        tiempo_actual = float(start_time)
         nodo_actual = 0  # Punto de partida (depósito)
         
         for nodo in ruta:
@@ -50,7 +49,7 @@ def calcular_fitness_individuo(individuo, df, matriz_distancias):
             # 2. Obtener franja horaria de SALIDA del nodo_actual
             franja = obtener_franja_horaria(tiempo_actual)
             
-            # 3. Extraer distancia 3D y sumar el costo a la métrica
+            # 3. Extraer distancia/tiempo 3D y sumar el costo a la métrica
             distancia = matriz_distancias[nodo_actual][nodo][franja]
             costo_total += distancia
             
@@ -68,14 +67,14 @@ def calcular_fitness_individuo(individuo, df, matriz_distancias):
         
     return (profit_total, costo_total)
 
-def evaluar_poblacion(poblacion, df, matriz_distancias):
+def evaluar_poblacion(poblacion, df, matriz_distancias, start_time=480):
     """
     Evalúa a todos los individuos de la población.
     Retorna una lista de tuplas/vectores, donde el índice corresponde al individuo.
     """
     fitness_poblacion = []
     for individuo in poblacion:
-        fitness = calcular_fitness_individuo(individuo, df, matriz_distancias)
+        fitness = calcular_fitness_individuo(individuo, df, matriz_distancias, start_time)
         fitness_poblacion.append(fitness)
         
     return fitness_poblacion

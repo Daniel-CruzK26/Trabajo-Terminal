@@ -67,13 +67,13 @@ def cruza_rutas(padre1, padre2):
         
     return hijo1, hijo2
 
-def es_ruta_valida(ruta, opened, closed, servicio, matriz_distancias, budget_tiempo):
+def es_ruta_valida(ruta, opened, closed, servicio, matriz_distancias, budget_tiempo, start_time=480):
     """
-    Simula el recorrido de una ruta desde 0 para probar que
+    Simula el recorrido de una ruta desde start_time para probar que
     cumpla en su totalidad las ventanas de tiempo y regrese al depósito (0)
     sin violar el budget de tiempo disponible.
     """
-    tiempo_actual = 0.0
+    tiempo_actual = float(start_time)
     nodo_actual = 0
     
     for nodo in ruta:
@@ -91,12 +91,12 @@ def es_ruta_valida(ruta, opened, closed, servicio, matriz_distancias, budget_tie
     # Verificar tiempo de regreso al depósito asumiendo nodo 0
     franja_retorno = obtener_franja_horaria(tiempo_actual)
     dist_retorno = matriz_distancias[nodo_actual][0][franja_retorno]
-    if (tiempo_actual + dist_retorno) > budget_tiempo:
+    if (tiempo_actual + dist_retorno) > (start_time + budget_tiempo):
         return False
         
     return True
 
-def aplicar_mutacion_swap(individuo, prob_mutacion, df, matriz_distancias, budget_tiempo):
+def aplicar_mutacion_swap(individuo, prob_mutacion, df, matriz_distancias, budget_tiempo, start_time=480):
     """
     Realiza una mutación Intra-Ruta de tipo Swap sobre un individuo.
     Se somete al individuo a una probabilidad de mutación; si ocurre, 
@@ -121,13 +121,13 @@ def aplicar_mutacion_swap(individuo, prob_mutacion, df, matriz_distancias, budge
             ruta[idx1], ruta[idx2] = ruta[idx2], ruta[idx1]
             
             # Validamos restricciones universales
-            if not es_ruta_valida(ruta, opened, closed, servicio, matriz_distancias, budget_tiempo):
+            if not es_ruta_valida(ruta, opened, closed, servicio, matriz_distancias, budget_tiempo, start_time):
                 # Deshacer / Revertir swap si los tiempos se corrompieron
                 ruta[idx1], ruta[idx2] = ruta[idx2], ruta[idx1]
                 
     return individuo
 
-def re_insercion_heuristica(individuo, df, matriz_distancias, max_n_categoria, budget_tiempo):
+def re_insercion_heuristica(individuo, df, matriz_distancias, max_n_categoria, budget_tiempo, start_time=480):
     """
     Toma un individuo descuidado o encogido y le reinyecta los nodos de mayor ganancia 
     disponibles en la ciudad en los huecos sobrantes, cuidando no corromper la genética estructural.
@@ -170,7 +170,7 @@ def re_insercion_heuristica(individuo, df, matriz_distancias, max_n_categoria, b
             for pos in posiciones:
                 ruta_act.insert(pos, nodo_candidato)
                 
-                if es_ruta_valida(ruta_act, opened, closed, servicio, matriz_distancias, budget_tiempo):
+                if es_ruta_valida(ruta_act, opened, closed, servicio, matriz_distancias, budget_tiempo, start_time):
                     fue_insertado = True
                     break # El nodo cabió perfectamente, abortar for de lugares
                 else:
