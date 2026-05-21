@@ -1,3 +1,8 @@
+import os
+import sys
+# Asegurar que el directorio de este archivo esté en el PYTHONPATH
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 import uuid
 import json
 import redis
