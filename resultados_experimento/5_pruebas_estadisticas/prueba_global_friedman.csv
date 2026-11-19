@@ -1,0 +1,13 @@
+alcance,metrica_codigo,metrica,criterio,N_bloques,rango_medio_AG,rango_medio_MOPSO,rango_medio_CLONALG,mejor_rango_algoritmo,chi2_friedman,p_valor_friedman,f_iman_davenport,p_valor_iman_davenport,cd_nemenyi_005,diferencia_significativa_alpha_005
+rc25,hipervolumen,Hipervolumen (HV),maximizar,30,2.9,1.8667,1.2333,CLONALG,42.4667,6.004550488981681e-10,70.2395,3.203936739082551e-16,0.6051,SI
+rc25,igd,Distancia Generacional Inversa (IGD),minimizar,30,3.0,1.7,1.3,CLONALG,47.4,5.0958986143796186e-11,109.0952,2.2098334710082815e-20,0.6051,SI
+rc25,spacing,Espaciamiento (Spacing - S),minimizar,30,1.2,2.3333,2.4667,AG,29.0667,4.878131794761282e-07,27.25,4.528857567584347e-09,0.6051,SI
+rc50,hipervolumen,Hipervolumen (HV),maximizar,30,1.9333,2.6,1.4667,CLONALG,19.4667,5.927438310928656e-05,13.9276,1.148605853436748e-05,0.6051,SI
+rc50,igd,Distancia Generacional Inversa (IGD),minimizar,30,3.0,1.9,1.1,CLONALG,54.6,1.3923891935885223e-12,293.2222,4.710128697247101e-31,0.6051,SI
+rc50,spacing,Espaciamiento (Spacing - S),minimizar,30,1.0,2.5333,2.4667,AG,45.0667,1.6364309111254162e-10,87.5179,3.049016383168187e-18,0.6051,SI
+rc100,hipervolumen,Hipervolumen (HV),maximizar,30,2.4,2.1667,1.4333,CLONALG,15.2667,0.00048404468393306127,9.8972,0.00020041042598647896,0.6051,SI
+rc100,igd,Distancia Generacional Inversa (IGD),minimizar,30,2.9,1.9667,1.1333,CLONALG,46.8667,6.653231587252552e-11,103.4873,7.353393128826391e-20,0.6051,SI
+rc100,spacing,Espaciamiento (Spacing - S),minimizar,30,2.8333,1.4,1.7667,MOPSO,33.2667,5.973585961337781e-08,36.0873,6.578911317757672e-11,0.6051,SI
+GLOBAL_90,hipervolumen,Hipervolumen (HV),maximizar,90,2.4111,2.2111,1.3778,CLONALG,54.0667,1.8179105326765467e-12,38.2102,1.5605196616387982e-14,0.3494,SI
+GLOBAL_90,igd,Distancia Generacional Inversa (IGD),minimizar,90,2.9667,1.8556,1.1778,CLONALG,146.8222,1.3120776388165343e-32,393.8533,4.326694258772089e-66,0.3494,SI
+GLOBAL_90,spacing,Espaciamiento (Spacing - S),minimizar,90,1.6778,2.0889,2.2333,AG,14.9556,0.0005655127152014044,8.0648,0.000443841644260711,0.3494,SI

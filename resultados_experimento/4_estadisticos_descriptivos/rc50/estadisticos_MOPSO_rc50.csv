@@ -1,0 +1,8 @@
+grafo,algoritmo,metrica_codigo,metrica,n_ejecuciones,media,mediana,desviacion_estandar,minimo,maximo
+rc50,MOPSO,hipervolumen,Hipervolumen (HV),30,575887.5794,574233.91,12210.418134,552142.301,595692.191
+rc50,MOPSO,igd,Distancia Gen. Inversa (IGD),30,0.046869,0.047928,0.010848,0.026603,0.07417
+rc50,MOPSO,spacing,Espaciamiento (Spacing),30,0.106918,0.107038,0.007993,0.089227,0.121726
+rc50,MOPSO,igd_bruto,IGD (Escala Bruta),30,16.914627,16.77675,3.855458,9.3558,25.7221
+rc50,MOPSO,hipervolumen_ratio_ref,HV Ratio vs Referencia,30,0.963611,0.960844,0.020431,0.923879,0.99675
+rc50,MOPSO,num_soluciones_nd,Num. Soluciones No Dominadas,30,9.8,10.0,1.47157,6.0,13.0
+rc50,MOPSO,tiempo_s,Tiempo de Ejecución (s),30,7.824963,7.591,0.729758,7.1553,10.7343

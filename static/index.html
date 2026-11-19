@@ -11,6 +11,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Chart.js CDN for Pareto Front scatter plot -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Leaflet CSS & JS para el Mapa Real de la CDMX -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     
     <style>
         /* CSS Variables - Premium Light Glassmorphism Theme */
@@ -89,14 +92,14 @@
         /* Dashboard Grid Layout */
         .dashboard-grid {
             display: grid;
-            grid-template-columns: 380px 1fr;
-            gap: 2rem;
+            grid-template-columns: 360px minmax(0, 1fr);
+            gap: 1.5rem;
             align-items: start;
         }
 
         @media (max-width: 1024px) {
             .dashboard-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
             }
         }
 
@@ -105,11 +108,14 @@
             background: var(--card-bg);
             border: 1px solid var(--card-border);
             border-radius: var(--radius-lg);
-            padding: 1.75rem;
+            padding: 1.5rem;
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.04);
             transition: var(--transition);
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
         }
 
         .glass-card:hover {
@@ -767,6 +773,11 @@
         <header>
             <h1>Rutas Turísticas Inteligentes CDMX</h1>
             <p>Generación de itinerarios turísticos personalizados respetando restricciones de tiempo, categorías y ventanas de apertura con optimización asíncrona multiobjetivo.</p>
+            <div style="margin-top: 1rem;">
+                <a href="/animacion" class="btn" style="display: inline-flex; width: auto; padding: 0.65rem 1.35rem; font-size: 0.9rem; text-decoration: none;">
+                    🎬 Abrir Laboratorio de Animación de Convergencia (Exposición)
+                </a>
+            </div>
         </header>
         
         <!-- Main Dashboard Layout -->
@@ -819,30 +830,30 @@
                         <div class="algo-selector">
                             
                             <!-- Genetic Algorithm -->
-                            <div class="algo-option active" data-algo="genetic_algorithm">
+                            <div class="algo-option active" data-algo="genetic_algorithm" onclick="selectAlgorithm('genetic_algorithm')">
                                 <div class="algo-option-details">
                                     <span class="algo-name">Algoritmo Genético (NSGA-II)</span>
                                     <span class="algo-desc">Optimización evolutiva del Frente de Pareto.</span>
                                 </div>
-                                <span class="badge badge-active">Activo</span>
+                                <span class="badge badge-active">Seleccionado</span>
                             </div>
                             
                             <!-- PSO -->
-                            <div class="algo-option disabled" data-algo="pso">
+                            <div class="algo-option" data-algo="pso" onclick="selectAlgorithm('pso')">
                                 <div class="algo-option-details">
-                                    <span class="algo-name">Optimización por Enjambre (PSO)</span>
-                                    <span class="algo-desc">Metaheurística inspirada en bandadas.</span>
+                                    <span class="algo-name">Optimización por Enjambre (MOPSO)</span>
+                                    <span class="algo-desc">Metaheurística de cúmulo con archivo de líderes.</span>
                                 </div>
-                                <span class="badge badge-disabled">Próximamente</span>
+                                <span class="badge badge-disabled">Disponible</span>
                             </div>
                             
                             <!-- Clonal Selection -->
-                            <div class="algo-option disabled" data-algo="clonal">
+                            <div class="algo-option" data-algo="clonal" onclick="selectAlgorithm('clonal')">
                                 <div class="algo-option-details">
-                                    <span class="algo-name">Selección Clonal (AIS)</span>
-                                    <span class="algo-desc">Basado en el sistema inmunológico.</span>
+                                    <span class="algo-name">Selección Clonal (MO-CLONALG)</span>
+                                    <span class="algo-desc">Sistema inmune con hipermutación somática.</span>
                                 </div>
-                                <span class="badge badge-disabled">Próximamente</span>
+                                <span class="badge badge-disabled">Disponible</span>
                             </div>
                             
                         </div>
@@ -904,7 +915,7 @@
                 <div id="results-section" class="results-section">
                     <div class="results-header">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <h3 style="font-size: 1.5rem;">Resultados de Optimización (NSGA-II)</h3>
+                            <h3 style="font-size: 1.5rem;" id="results-main-title">Resultados de Optimización (NSGA-II)</h3>
                             <button class="btn btn-outline" onclick="resetApp()">Nueva Consulta</button>
                         </div>
                         <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.25rem;">
@@ -931,7 +942,10 @@
                         
                         <!-- Selected Route Timeline Detailed Breakdown -->
                         <div class="results-header" style="border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 1.5rem; margin-top: 2rem;">
-                            <h4 style="font-size: 1.3rem;">Desglose del Itinerario Seleccionado</h4>
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                                <h4 style="font-size: 1.3rem;">Mapa Vial Real CDMX y Desglose del Día Seleccionado</h4>
+                                <span id="main-osrm-badge" style="font-size:0.8rem; color:var(--primary); font-weight:700;">Mapa Listo</span>
+                            </div>
                         </div>
                         
                         <div class="itinerary-view">
@@ -940,22 +954,27 @@
                                 <!-- Dinámico -->
                             </div>
                             
-                            <!-- Timeline -->
-                            <div class="timeline" id="timeline-container">
-                                <!-- Dinámico -->
+                            <!-- Mapa Real CDMX del Día M + Timeline -->
+                            <div style="display:flex; flex-direction:column; gap:1.25rem; min-width:0; max-width:100%;">
+                                <div style="width:100%; height:350px; border-radius:var(--radius-md); overflow:hidden; border:1px solid rgba(0,0,0,0.1); box-shadow:0 6px 20px rgba(0,0,0,0.05);">
+                                    <div id="mainCdmxMap" style="width:100%; height:100%; z-index:1;"></div>
+                                </div>
+                                <div class="timeline" id="timeline-container">
+                                    <!-- Dinámico -->
+                                </div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Tab 2: Visual Chart -->
                     <div id="results-tab-chart-content" class="results-tab-content">
-                        <div class="glass-card" style="padding: 2rem; background: rgba(15, 23, 42, 0.4);">
-                            <h4 style="font-size: 1.25rem; margin-bottom: 0.75rem; color: #fff;">Distribución del Frente de Pareto</h4>
-                            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.5rem;">
+                        <div class="glass-card" style="padding: 1.5rem; background: rgba(15, 23, 42, 0.4);">
+                            <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem; color: #fff;">Distribución del Frente de Pareto</h4>
+                            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem;">
                                 Esta gráfica interactiva representa las soluciones del Frente de Pareto. Los puntos situados más hacia el extremo <strong>superior-izquierdo</strong> tienen el mejor rendimiento (mayor ganancia de atractivo y menor tiempo de traslado).
                                 <br><strong style="color:var(--primary);">Tip:</strong> Haz clic en cualquier punto para seleccionarlo directamente y ver su itinerario detallado.
                             </p>
-                            <div style="position: relative; height: 380px; width: 100%;">
+                            <div style="position: relative; height: 320px; width: 100%; max-width: 100%;">
                                 <canvas id="paretoChart"></canvas>
                             </div>
                         </div>
@@ -1598,10 +1617,49 @@
         ];
 
         // Global State variables
+        let selectedAlgorithm = 'genetic_algorithm';
         let selectedSolution = null;
         let selectedDay = 1;
         let pollingInterval = null;
         let paretoChartInstance = null; // Chart instance for Pareto visualization
+
+        const ALGO_LABELS = {
+            'genetic_algorithm': {
+                shortName: 'NSGA-II',
+                fullName: 'Algoritmo Genético (NSGA-II)',
+                runningDesc: 'Los workers de Celery están ejecutando el ciclo evolutivo NSGA-II con Elitismo y Crowding Distance (Generaciones: 80, Población: 60).'
+            },
+            'pso': {
+                shortName: 'MOPSO',
+                fullName: 'Optimización por Enjambre (MOPSO)',
+                runningDesc: 'Los workers de Celery están ejecutando el algoritmo MOPSO con selección de líderes por nicho y archivo externo de Pareto (Iteraciones: 80, Partículas: 60).'
+            },
+            'clonal': {
+                shortName: 'MO-CLONALG',
+                fullName: 'Selección Clonal (MO-CLONALG)',
+                runningDesc: 'Los workers de Celery están ejecutando el algoritmo inmunológico MO-CLONALG con hipermutación somática inversa y edición de receptores (Generaciones: 80, Anticuerpos: 60).'
+            }
+        };
+
+        function selectAlgorithm(algoKey) {
+            selectedAlgorithm = algoKey;
+            document.querySelectorAll('.algo-option').forEach(opt => {
+                const badge = opt.querySelector('.badge');
+                if (opt.dataset.algo === algoKey) {
+                    opt.classList.add('active');
+                    if (badge) {
+                        badge.className = 'badge badge-active';
+                        badge.innerText = 'Seleccionado';
+                    }
+                } else {
+                    opt.classList.remove('active');
+                    if (badge) {
+                        badge.className = 'badge badge-disabled';
+                        badge.innerText = 'Disponible';
+                    }
+                }
+            });
+        }
 
         // On document loaded
         document.addEventListener('DOMContentLoaded', () => {
@@ -1718,17 +1776,23 @@
             
             // Build Payload
             const payload = {
-                constraints,
+                algorithm: selectedAlgorithm,
+                constraints: {
+                    ...constraints,
+                    algorithm: selectedAlgorithm
+                },
                 poi_data: pois
             };
             
+            const algoInfo = ALGO_LABELS[selectedAlgorithm] || ALGO_LABELS['genetic_algorithm'];
+
             // UI view state transition
             document.getElementById('pois-section').style.display = 'none';
             const statusPanel = document.getElementById('status-panel');
             statusPanel.style.display = 'block';
             
             document.getElementById('status-title').innerText = 'Encolando Tarea...';
-            document.getElementById('status-message').innerText = 'Conectando con FastAPI Gateway para registrar la tarea de optimización en la cola de Redis...';
+            document.getElementById('status-message').innerText = `Conectando con FastAPI Gateway para registrar la optimización (${algoInfo.shortName}) en la cola de Redis...`;
             document.getElementById('btn-submit').disabled = true;
             
             try {
@@ -1750,7 +1814,7 @@
                 
                 document.getElementById('status-job-id').innerText = `ID: ${jobId}`;
                 document.getElementById('status-title').innerText = 'Tarea Encolada';
-                document.getElementById('status-message').innerText = 'El algoritmo genético está siendo procesado en segundo plano por los workers de Celery. Consultando estado...';
+                document.getElementById('status-message').innerText = `El algoritmo ${algoInfo.fullName} está siendo procesado en segundo plano por los workers de Celery. Consultando estado...`;
                 
                 // Start status polling
                 startPolling(jobId);
@@ -1775,13 +1839,15 @@
                     }
                     
                     const data = await response.json();
+                    const algoKey = data.algorithm_used || selectedAlgorithm;
+                    const algoInfo = ALGO_LABELS[algoKey] || ALGO_LABELS['genetic_algorithm'];
                     
                     if (data.status === 'RUNNING') {
-                        document.getElementById('status-title').innerText = 'Optimizando Rutas...';
-                        document.getElementById('status-message').innerText = 'Los workers de Celery han extraído la tarea. Se está ejecutando el ciclo evolutivo NSGA-II con Elitismo y Crowding Distance (Generaciones: 80, Población: 60).';
+                        document.getElementById('status-title').innerText = `Optimizando Rutas (${algoInfo.shortName})...`;
+                        document.getElementById('status-message').innerText = algoInfo.runningDesc;
                     } else if (data.status === 'COMPLETED') {
                         clearInterval(pollingInterval);
-                        displayResults(data.pareto_front_solutions);
+                        displayResults(data.pareto_front_solutions, algoKey);
                     } else if (data.status === 'FAILED') {
                         clearInterval(pollingInterval);
                         alert(`La tarea falló: ${data.error || 'Error desconocido'}`);
@@ -1824,8 +1890,9 @@
         }
 
         // Render interactive Pareto Front Chart.js scatter plot
-        function renderParetoChart(solutions) {
+        function renderParetoChart(solutions, algoKey = selectedAlgorithm) {
             const ctx = document.getElementById('paretoChart').getContext('2d');
+            const algoInfo = ALGO_LABELS[algoKey] || ALGO_LABELS['genetic_algorithm'];
             
             // Format data points for Chart.js
             const chartData = solutions.map(sol => ({
@@ -1858,7 +1925,7 @@
                             zIndex: 10
                         },
                         {
-                            label: 'Frontera de Pareto (NSGA-II)',
+                            label: `Frontera de Pareto (${algoInfo.shortName})`,
                             data: sortedDataForLine,
                             borderColor: 'rgba(6, 182, 212, 0.55)',
                             borderWidth: 2.5,
@@ -1956,8 +2023,13 @@
             });
         }
 
-        // Display results when GA completes
-        function displayResults(solutions) {
+        // Display results when optimization completes
+        function displayResults(solutions, algoKey = selectedAlgorithm) {
+            const algoInfo = ALGO_LABELS[algoKey] || ALGO_LABELS['genetic_algorithm'];
+            const titleEl = document.getElementById('results-main-title');
+            if (titleEl) {
+                titleEl.innerText = `Resultados de Optimización (${algoInfo.shortName})`;
+            }
             document.getElementById('status-panel').style.display = 'none';
             document.getElementById('results-section').style.display = 'block';
             
@@ -2006,7 +2078,7 @@
             });
             
             // Render the Pareto Chart
-            renderParetoChart(solutions);
+            renderParetoChart(solutions, algoKey);
 
             // Select first solution by default
             selectSolution(solutions[0]);
@@ -2148,6 +2220,97 @@
                 </div>
             `;
             container.appendChild(returnItem);
+
+            // Actualizar el mapa real CDMX para mostrar únicamente la ruta del día seleccionado
+            renderMainCdmxDayRoute(daySchedule);
+        }
+
+        let mainLeafletMap = null;
+        let mainMarkersLayer = null;
+        let mainRouteLayer = null;
+        const mainOsrmCache = new Map();
+
+        async function renderMainCdmxDayRoute(daySchedule) {
+            const mapDiv = document.getElementById('mainCdmxMap');
+            if (!mapDiv) return;
+
+            if (!mainLeafletMap) {
+                mainLeafletMap = L.map('mainCdmxMap', { center: [19.4200, -99.1600], zoom: 12 });
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Rutas OSRM',
+                    maxZoom: 19
+                }).addTo(mainLeafletMap);
+                mainRouteLayer = L.layerGroup().addTo(mainLeafletMap);
+                mainMarkersLayer = L.layerGroup().addTo(mainLeafletMap);
+            }
+
+            setTimeout(() => mainLeafletMap.invalidateSize(), 60);
+            mainRouteLayer.clearLayers();
+            mainMarkersLayer.clearLayers();
+
+            const badge = document.getElementById('main-osrm-badge');
+            const hotel = pois[0];
+            if (!hotel) return;
+
+            const hotelIcon = L.divIcon({
+                className: '',
+                html: `<div style="width:30px;height:30px;border-radius:50%;background:#f59e0b;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #0f172a;box-shadow:0 3px 8px rgba(0,0,0,0.3);">H</div>`,
+                iconSize: [30, 30],
+                iconAnchor: [15, 15]
+            });
+            L.marker([hotel.latitude, hotel.longitude], { icon: hotelIcon })
+                .bindPopup(`<strong>🏨 ${hotel.poi_name}</strong>`)
+                .addTo(mainMarkersLayer);
+
+            const seqList = (daySchedule && daySchedule.route_sequence) ? daySchedule.route_sequence : [];
+            if (seqList.length === 0) {
+                if (badge) badge.innerText = `Día ${selectedDay}: Sin visitas programadas`;
+                mainLeafletMap.setView([hotel.latitude, hotel.longitude], 13);
+                return;
+            }
+
+            const dayColors = ['#4f46e5', '#0891b2', '#059669', '#d97706', '#7c3aed'];
+            const color = dayColors[(selectedDay - 1) % dayColors.length];
+            const waypoints = [{ lat: hotel.latitude, lon: hotel.longitude }];
+
+            seqList.forEach((seq, idx) => {
+                const poiObj = pois.find(p => p.poi_no === seq.poi_id);
+                if (!poiObj) return;
+                waypoints.push({ lat: poiObj.latitude, lon: poiObj.longitude });
+
+                const markerIcon = L.divIcon({
+                    className: '',
+                    html: `<div style="width:28px;height:28px;border-radius:50%;background:${color};color:#fff;font-weight:800;font-size:0.8rem;display:flex;align-items:center;justify-content:center;border:2px solid #0f172a;box-shadow:0 3px 8px rgba(0,0,0,0.3);">${idx + 1}</div>`,
+                    iconSize: [28, 28],
+                    iconAnchor: [14, 14]
+                });
+                L.marker([poiObj.latitude, poiObj.longitude], { icon: markerIcon })
+                    .bindPopup(`<strong>#${idx + 1}: ${seq.poi_name}</strong><br>Llegada: ${seq.arrival_time} | Salida: ${seq.departure_time}`)
+                    .addTo(mainMarkersLayer);
+            });
+
+            waypoints.push({ lat: hotel.latitude, lon: hotel.longitude });
+            const boundsLatLngs = waypoints.map(w => [w.lat, w.lon]);
+            mainLeafletMap.fitBounds(boundsLatLngs, { padding: [38, 38], maxZoom: 15 });
+
+            const coordsQuery = waypoints.map(w => `${w.lon.toFixed(6)},${w.lat.toFixed(6)}`).join(';');
+            if (badge) badge.innerText = `🛣️ Trazando ruta del Día ${selectedDay} en mapa CDMX...`;
+
+            try {
+                let routeLatLngs = mainOsrmCache.get(coordsQuery);
+                if (!routeLatLngs) {
+                    const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordsQuery}?overview=full&geometries=geojson`);
+                    const data = await res.json();
+                    routeLatLngs = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+                    mainOsrmCache.set(coordsQuery, routeLatLngs);
+                }
+                L.polyline(routeLatLngs, { color: '#0f172a', weight: 7, opacity: 0.55 }).addTo(mainRouteLayer);
+                L.polyline(routeLatLngs, { color: color, weight: 4.5, opacity: 0.95 }).addTo(mainRouteLayer);
+                if (badge) badge.innerText = `✅ Ruta Vial Real CDMX — Día ${selectedDay}`;
+            } catch (e) {
+                L.polyline(boundsLatLngs, { color: color, weight: 4, dashArray: '6, 6' }).addTo(mainRouteLayer);
+                if (badge) badge.innerText = `📍 Ruta Día ${selectedDay}`;
+            }
         }
 
         // Helper string parse HH:MM to minutes

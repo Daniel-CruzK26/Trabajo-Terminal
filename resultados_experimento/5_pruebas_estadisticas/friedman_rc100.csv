@@ -1,0 +1,4 @@
+alcance,metrica_codigo,metrica,criterio,N_bloques,rango_medio_AG,rango_medio_MOPSO,rango_medio_CLONALG,mejor_rango_algoritmo,chi2_friedman,p_valor_friedman,f_iman_davenport,p_valor_iman_davenport,cd_nemenyi_005,diferencia_significativa_alpha_005
+rc100,hipervolumen,Hipervolumen (HV),maximizar,30,2.4,2.1667,1.4333,CLONALG,15.2667,0.00048404468393306127,9.8972,0.00020041042598647896,0.6051,SI
+rc100,igd,Distancia Generacional Inversa (IGD),minimizar,30,2.9,1.9667,1.1333,CLONALG,46.8667,6.653231587252552e-11,103.4873,7.353393128826391e-20,0.6051,SI
+rc100,spacing,Espaciamiento (Spacing - S),minimizar,30,2.8333,1.4,1.7667,MOPSO,33.2667,5.973585961337781e-08,36.0873,6.578911317757672e-11,0.6051,SI

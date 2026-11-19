@@ -1,0 +1,22 @@
+grafo,algoritmo,metrica_codigo,metrica,n_ejecuciones,media,mediana,desviacion_estandar,minimo,maximo
+rc50,AG,hipervolumen,Hipervolumen (HV),30,576462.137067,576892.854,2096.578962,572588.208,580052.395
+rc50,AG,igd,Distancia Gen. Inversa (IGD),30,0.350076,0.349771,0.028127,0.297088,0.435684
+rc50,AG,spacing,Espaciamiento (Spacing),30,0.016958,0.015312,0.013576,0.0,0.05095
+rc50,AG,igd_bruto,IGD (Escala Bruta),30,127.08497,124.92015,8.489139,113.3418,149.2783
+rc50,AG,hipervolumen_ratio_ref,HV Ratio vs Referencia,30,0.964573,0.965293,0.003508,0.958091,0.97058
+rc50,AG,num_soluciones_nd,Num. Soluciones No Dominadas,30,4.0,4.0,1.114172,2.0,6.0
+rc50,AG,tiempo_s,Tiempo de Ejecución (s),30,10.836387,10.82505,0.195979,10.4847,11.1799
+rc50,MOPSO,hipervolumen,Hipervolumen (HV),30,575887.5794,574233.91,12210.418134,552142.301,595692.191
+rc50,MOPSO,igd,Distancia Gen. Inversa (IGD),30,0.046869,0.047928,0.010848,0.026603,0.07417
+rc50,MOPSO,spacing,Espaciamiento (Spacing),30,0.106918,0.107038,0.007993,0.089227,0.121726
+rc50,MOPSO,igd_bruto,IGD (Escala Bruta),30,16.914627,16.77675,3.855458,9.3558,25.7221
+rc50,MOPSO,hipervolumen_ratio_ref,HV Ratio vs Referencia,30,0.963611,0.960844,0.020431,0.923879,0.99675
+rc50,MOPSO,num_soluciones_nd,Num. Soluciones No Dominadas,30,9.8,10.0,1.47157,6.0,13.0
+rc50,MOPSO,tiempo_s,Tiempo de Ejecución (s),30,7.824963,7.591,0.729758,7.1553,10.7343
+rc50,CLONALG,hipervolumen,Hipervolumen (HV),30,583840.418567,585106.691,12610.881051,553684.208,597080.168
+rc50,CLONALG,igd,Distancia Gen. Inversa (IGD),30,0.031195,0.029486,0.011233,0.011388,0.053693
+rc50,CLONALG,spacing,Espaciamiento (Spacing),30,0.103484,0.106292,0.00878,0.076364,0.11593
+rc50,CLONALG,igd_bruto,IGD (Escala Bruta),30,11.686283,11.05175,4.033862,4.7671,19.1697
+rc50,CLONALG,hipervolumen_ratio_ref,HV Ratio vs Referencia,30,0.976919,0.979038,0.021101,0.926459,0.999072
+rc50,CLONALG,num_soluciones_nd,Num. Soluciones No Dominadas,30,10.5,10.5,1.479748,8.0,14.0
+rc50,CLONALG,tiempo_s,Tiempo de Ejecución (s),30,10.561887,10.52275,0.201778,10.1746,10.9743

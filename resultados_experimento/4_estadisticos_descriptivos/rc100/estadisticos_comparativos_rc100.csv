@@ -1,0 +1,22 @@
+grafo,algoritmo,metrica_codigo,metrica,n_ejecuciones,media,mediana,desviacion_estandar,minimo,maximo
+rc100,AG,hipervolumen,Hipervolumen (HV),30,1360618.700337,1369588.99585,46176.195655,1228842.1023,1438987.8817
+rc100,AG,igd,Distancia Gen. Inversa (IGD),30,0.085744,0.083029,0.012628,0.069068,0.121958
+rc100,AG,spacing,Espaciamiento (Spacing),30,0.021573,0.020942,0.006141,0.011311,0.038956
+rc100,AG,igd_bruto,IGD (Escala Bruta),30,112.237793,107.34195,15.877513,89.6192,152.1303
+rc100,AG,hipervolumen_ratio_ref,HV Ratio vs Referencia,30,0.828249,0.83371,0.028109,0.748033,0.875955
+rc100,AG,num_soluciones_nd,Num. Soluciones No Dominadas,30,31.866667,31.5,4.804691,25.0,43.0
+rc100,AG,tiempo_s,Tiempo de Ejecución (s),30,49.357253,49.41685,3.587533,41.8549,56.7811
+rc100,MOPSO,hipervolumen,Hipervolumen (HV),30,1379066.268593,1379117.6645,22744.803707,1320722.3691,1419204.3441
+rc100,MOPSO,igd,Distancia Gen. Inversa (IGD),30,0.068299,0.068533,0.00671,0.056558,0.086394
+rc100,MOPSO,spacing,Espaciamiento (Spacing),30,0.012985,0.012598,0.002114,0.009033,0.016944
+rc100,MOPSO,igd_bruto,IGD (Escala Bruta),30,83.186383,84.0683,7.206902,69.6531,101.6605
+rc100,MOPSO,hipervolumen_ratio_ref,HV Ratio vs Referencia,30,0.839479,0.83951,0.013845,0.803963,0.863912
+rc100,MOPSO,num_soluciones_nd,Num. Soluciones No Dominadas,30,54.666667,54.0,5.060553,45.0,64.0
+rc100,MOPSO,tiempo_s,Tiempo de Ejecución (s),30,46.886103,46.85725,3.560621,39.8504,54.5222
+rc100,CLONALG,hipervolumen,Hipervolumen (HV),30,1405599.17955,1405914.74565,16961.975135,1368705.1526,1442627.9574
+rc100,CLONALG,igd,Distancia Gen. Inversa (IGD),30,0.059108,0.057911,0.005246,0.048498,0.07481
+rc100,CLONALG,spacing,Espaciamiento (Spacing),30,0.015146,0.015024,0.002484,0.010562,0.019214
+rc100,CLONALG,igd_bruto,IGD (Escala Bruta),30,70.80315,69.9665,5.686365,58.8643,88.332
+rc100,CLONALG,hipervolumen_ratio_ref,HV Ratio vs Referencia,30,0.85563,0.855822,0.010325,0.833172,0.878171
+rc100,CLONALG,num_soluciones_nd,Num. Soluciones No Dominadas,30,59.233333,60.0,5.494093,46.0,67.0
+rc100,CLONALG,tiempo_s,Tiempo de Ejecución (s),30,66.309003,68.22445,6.180816,42.8951,71.3

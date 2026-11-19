@@ -1,0 +1,10 @@
+alcance,metrica_codigo,metrica,criterio,algoritmo_A,algoritmo_B,n_bloques,n_efectivo_sin_empates,victorias_A,victorias_B,empates,W_mas_A,W_menos_B,estadistico_W,estadistico_Z,p_valor_wilcoxon,p_valor_holm_bonferroni,tamano_efecto_r,correlacion_rango_biserial,significativo_alpha_005,ganador_estadistico
+rc50,hipervolumen,Hipervolumen (HV),maximizar,CLONALG,MOPSO,30,30,26,4,0,401.0,64.0,64.0,3.455481,0.0002562887966632843,0.0007688663899898529,0.6309,0.7247,SI,CLONALG
+rc50,hipervolumen,Hipervolumen (HV),maximizar,CLONALG,AG,30,30,20,10,0,352.0,113.0,113.0,2.447632,0.01283373311161995,0.0256674662232399,0.4469,0.514,SI,CLONALG
+rc50,hipervolumen,Hipervolumen (HV),maximizar,MOPSO,AG,30,30,8,22,0,173.0,292.0,173.0,1.213532,0.22855282202363014,0.22855282202363014,0.2216,-0.2559,NO,Empate estadístico (No sig.)
+rc50,igd,Distancia Generacional Inversa (IGD),minimizar,CLONALG,MOPSO,30,30,27,3,0,446.0,19.0,19.0,4.381056,5.718320608139038e-07,5.718320608139038e-07,0.7999,0.9183,SI,CLONALG
+rc50,igd,Distancia Generacional Inversa (IGD),minimizar,CLONALG,AG,30,30,30,0,0,465.0,0.0,0.0,4.771855,1.862645149230957e-09,5.587935447692871e-09,0.8712,1.0,SI,CLONALG
+rc50,igd,Distancia Generacional Inversa (IGD),minimizar,MOPSO,AG,30,30,30,0,0,465.0,0.0,0.0,4.771855,1.862645149230957e-09,5.587935447692871e-09,0.8712,1.0,SI,MOPSO
+rc50,spacing,Espaciamiento (Spacing - S),minimizar,CLONALG,MOPSO,30,30,16,14,0,279.0,186.0,186.0,0.946144,0.3492113798856735,0.3492113798856735,0.1727,0.2,NO,Empate estadístico (No sig.)
+rc50,spacing,Espaciamiento (Spacing - S),minimizar,CLONALG,AG,30,30,0,30,0,0.0,465.0,0.0,4.771855,1.862645149230957e-09,5.587935447692871e-09,0.8712,-1.0,SI,AG
+rc50,spacing,Espaciamiento (Spacing - S),minimizar,MOPSO,AG,30,30,0,30,0,0.0,465.0,0.0,4.771855,1.862645149230957e-09,5.587935447692871e-09,0.8712,-1.0,SI,AG

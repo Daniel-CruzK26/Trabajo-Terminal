@@ -1,0 +1,8 @@
+grafo,algoritmo,metrica_codigo,metrica,n_ejecuciones,media,mediana,desviacion_estandar,minimo,maximo
+rc100,CLONALG,hipervolumen,Hipervolumen (HV),30,1405599.17955,1405914.74565,16961.975135,1368705.1526,1442627.9574
+rc100,CLONALG,igd,Distancia Gen. Inversa (IGD),30,0.059108,0.057911,0.005246,0.048498,0.07481
+rc100,CLONALG,spacing,Espaciamiento (Spacing),30,0.015146,0.015024,0.002484,0.010562,0.019214
+rc100,CLONALG,igd_bruto,IGD (Escala Bruta),30,70.80315,69.9665,5.686365,58.8643,88.332
+rc100,CLONALG,hipervolumen_ratio_ref,HV Ratio vs Referencia,30,0.85563,0.855822,0.010325,0.833172,0.878171
+rc100,CLONALG,num_soluciones_nd,Num. Soluciones No Dominadas,30,59.233333,60.0,5.494093,46.0,67.0
+rc100,CLONALG,tiempo_s,Tiempo de Ejecución (s),30,66.309003,68.22445,6.180816,42.8951,71.3

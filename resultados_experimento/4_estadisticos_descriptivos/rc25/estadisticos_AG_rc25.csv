@@ -1,0 +1,8 @@
+grafo,algoritmo,metrica_codigo,metrica,n_ejecuciones,media,mediana,desviacion_estandar,minimo,maximo
+rc25,AG,hipervolumen,Hipervolumen (HV),30,577089.762233,577359.845,1921.887677,572588.208,579508.926
+rc25,AG,igd,Distancia Gen. Inversa (IGD),30,0.452929,0.470417,0.061267,0.257514,0.553779
+rc25,AG,spacing,Espaciamiento (Spacing),30,0.026238,0.015312,0.034531,0.0,0.149785
+rc25,AG,igd_bruto,IGD (Escala Bruta),30,161.679113,162.5803,14.335784,114.5543,186.9462
+rc25,AG,hipervolumen_ratio_ref,HV Ratio vs Referencia,30,0.971641,0.972096,0.003236,0.964062,0.975714
+rc25,AG,num_soluciones_nd,Num. Soluciones No Dominadas,30,3.8,3.0,1.214851,2.0,7.0
+rc25,AG,tiempo_s,Tiempo de Ejecución (s),30,4.004857,4.05905,0.153095,3.6804,4.219
