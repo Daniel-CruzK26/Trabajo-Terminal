@@ -2,17 +2,18 @@ import pandas as pd
 import numpy as np
 import math
 
-def calcular_matriz_costos_pois(pois):
+def calcular_matriz_costos_pois(pois, dynamic_traffic=True):
     """
     Calcula una matriz de costos tridimensional (N x N x 4) a partir de una lista de POIs.
     Utiliza Pyproj para transformar las coordenadas de latitud y longitud a UTM Zona 14N (EPSG:32614).
     Aplica un factor de circuidad de 1.3 para aproximar el trayecto real de calles en la CDMX.
     Divide la distancia en metros por 583.33 m/min (35 km/h) para obtener el tiempo de viaje base en minutos.
-    Aplica los factores de tráfico temporales:
+    Si dynamic_traffic es True, aplica los factores de tráfico temporales:
     Franja 0: Madrugada (x1.0)
     Franja 1: Pico Matutino (x2.06)
     Franja 2: Mediodía (x1.75)
     Franja 3: Pico Nocturno (x2.67)
+    Si dynamic_traffic es False, utiliza factor constante 1.0 en todas las franjas (costo estático sin tráfico).
     """
     from pyproj import Transformer
     n = len(pois)
@@ -27,7 +28,7 @@ def calcular_matriz_costos_pois(pois):
         x, y = transformer.transform(lon, lat)
         coords_proyectadas.append((x, y))
         
-    factores_trafico = [1.0, 2.06, 1.75, 2.67]
+    factores_trafico = [1.0, 2.06, 1.75, 2.67] if dynamic_traffic else [1.0, 1.0, 1.0, 1.0]
     matriz_costos_3d = [[[0.0 for _ in range(4)] for _ in range(n)] for _ in range(n)]
     
     for i in range(n):

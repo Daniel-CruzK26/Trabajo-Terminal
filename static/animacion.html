@@ -249,6 +249,91 @@
             border-radius: 8px;
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.85rem;
+            color-scheme: dark;
+        }
+
+        .param-box-full {
+            grid-column: 1 / -1;
+        }
+
+        .traffic-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 0.65rem 0.75rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .traffic-toggle-row:hover {
+            border-color: rgba(6, 182, 212, 0.45);
+        }
+
+        .traffic-toggle-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        .traffic-toggle-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .traffic-toggle-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: rgba(100, 116, 139, 0.45);
+            transition: 0.22s;
+            border-radius: 99px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+
+        .switch-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 2px;
+            bottom: 2px;
+            background-color: #f8fafc;
+            transition: 0.22s;
+            border-radius: 50%;
+        }
+
+        .switch input:checked + .switch-slider {
+            background: linear-gradient(135deg, var(--cyan), var(--primary));
+            border-color: transparent;
+        }
+
+        .switch input:checked + .switch-slider:before {
+            transform: translateX(18px);
         }
 
         .btn-simulate {
@@ -266,52 +351,13 @@
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
-            margin-bottom: 1.25rem;
+            margin-bottom: 0;
             box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
         }
 
         .btn-simulate:hover {
             transform: translateY(-1px);
             box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
-        }
-
-        /* Lista de POIs CDMX */
-        .poi-mini-list {
-            max-height: 410px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 0.45rem;
-            padding-right: 0.25rem;
-        }
-
-        .poi-mini-item {
-            background: rgba(30, 41, 59, 0.55);
-            border: 1px solid rgba(148, 163, 184, 0.1);
-            border-radius: 8px;
-            padding: 0.5rem 0.65rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.78rem;
-        }
-
-        .poi-id-badge {
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 700;
-            font-size: 0.72rem;
-            padding: 0.15rem 0.4rem;
-            border-radius: 5px;
-            background: rgba(99, 102, 241, 0.2);
-            color: #a5b4fc;
-            margin-right: 0.45rem;
-        }
-
-        .poi-profit-tag {
-            font-family: 'JetBrains Mono', monospace;
-            color: var(--emerald);
-            font-weight: 700;
-            font-size: 0.75rem;
         }
 
         /* Área Derecha: Visualización y Reproductor */
@@ -410,12 +456,12 @@
             margin-left: 0.25rem;
         }
 
-        /* Lienzo de Convergencia Compacto y Ajustado al DOM */
+        /* Lienzo de Convergencia Ajustado al DOM */
         .canvas-box {
             position: relative;
             width: 100%;
             max-width: 100%;
-            height: 310px;
+            height: 410px;
             background: rgba(11, 17, 32, 0.94);
             border-radius: 12px;
             border: 1px solid rgba(148, 163, 184, 0.14);
@@ -459,15 +505,16 @@
             display: inline-block;
         }
 
-        /* Sección Inferior: Mapa Real CDMX y Selector de Solución N / Día M */
+        /* Sección Inferior: Mapa Real CDMX a ancho completo */
         .map-section {
+            grid-column: 1 / -1;
             background: var(--bg-panel);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
-            padding: 1.1rem 1.25rem;
+            padding: 1.15rem 1.35rem;
             display: flex;
             flex-direction: column;
-            gap: 0.85rem;
+            gap: 0.9rem;
             min-width: 0;
             max-width: 100%;
             overflow: hidden;
@@ -481,44 +528,6 @@
             gap: 0.85rem;
             padding-bottom: 0.75rem;
             border-bottom: 1px solid var(--border-subtle);
-        }
-
-        /* Chips de Soluciones del Frente de Pareto (Seleccionar N-ésima solución) */
-        .solutions-bar {
-            display: flex;
-            align-items: center;
-            gap: 0.45rem;
-            overflow-x: auto;
-            max-width: 100%;
-            padding-bottom: 0.35rem;
-        }
-
-        .sol-chip {
-            background: rgba(30, 41, 59, 0.85);
-            border: 1.5px solid var(--border-subtle);
-            color: var(--text-sec);
-            padding: 0.42rem 0.85rem;
-            border-radius: 9px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: all 0.18s;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-
-        .sol-chip:hover {
-            border-color: #facc15;
-            color: #fff;
-        }
-
-        .sol-chip.active {
-            background: rgba(250, 204, 21, 0.16);
-            border-color: #facc15;
-            color: #fef08a;
-            box-shadow: 0 0 14px rgba(250, 204, 21, 0.22);
         }
 
         /* Botones de Selección del m-ésimo Día */
@@ -558,8 +567,8 @@
         /* Layout interno del Mapa + Secuencia del Día */
         .map-content-grid {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 320px;
-            gap: 1rem;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 1.1rem;
             align-items: stretch;
             min-width: 0;
         }
@@ -573,7 +582,7 @@
         .leaflet-container-box {
             position: relative;
             width: 100%;
-            height: 390px;
+            height: 560px;
             border-radius: 12px;
             border: 1px solid rgba(148, 163, 184, 0.2);
             overflow: hidden;
@@ -607,10 +616,10 @@
             background: rgba(15, 23, 42, 0.9);
             border: 1px solid var(--border-subtle);
             border-radius: 12px;
-            padding: 0.9rem;
+            padding: 0.95rem;
             display: flex;
             flex-direction: column;
-            height: 390px;
+            height: 560px;
             min-width: 0;
         }
 
@@ -741,29 +750,73 @@
                     <input type="number" id="inp-popsize" class="param-input" value="24" min="10" max="60">
                 </div>
                 <div class="param-box">
+                    <label for="inp-start-time">Hora de salida</label>
+                    <input type="text" id="inp-start-time" list="time-options-list" class="param-input" value="08:00" placeholder="HH:MM">
+                </div>
+                <div class="param-box">
+                    <label for="inp-end-time">Hora de llegada</label>
+                    <input type="text" id="inp-end-time" list="time-options-list" class="param-input" value="18:00" placeholder="HH:MM">
+                </div>
+                <datalist id="time-options-list">
+                    <option value="06:00"></option>
+                    <option value="06:30"></option>
+                    <option value="07:00"></option>
+                    <option value="07:30"></option>
+                    <option value="08:00"></option>
+                    <option value="08:30"></option>
+                    <option value="09:00"></option>
+                    <option value="09:30"></option>
+                    <option value="10:00"></option>
+                    <option value="10:30"></option>
+                    <option value="11:00"></option>
+                    <option value="11:30"></option>
+                    <option value="12:00"></option>
+                    <option value="12:30"></option>
+                    <option value="13:00"></option>
+                    <option value="13:30"></option>
+                    <option value="14:00"></option>
+                    <option value="14:30"></option>
+                    <option value="15:00"></option>
+                    <option value="15:30"></option>
+                    <option value="16:00"></option>
+                    <option value="16:30"></option>
+                    <option value="17:00"></option>
+                    <option value="17:30"></option>
+                    <option value="18:00"></option>
+                    <option value="18:30"></option>
+                    <option value="19:00"></option>
+                    <option value="19:30"></option>
+                    <option value="20:00"></option>
+                    <option value="20:30"></option>
+                    <option value="21:00"></option>
+                    <option value="21:30"></option>
+                    <option value="22:00"></option>
+                    <option value="22:30"></option>
+                    <option value="23:00"></option>
+                    <option value="23:30"></option>
+                </datalist>
+                <div class="param-box param-box-full">
                     <label>Días</label>
                     <input type="number" id="inp-days" class="param-input" value="3" min="1" max="5">
                 </div>
-                <div class="param-box">
-                    <label>Horas de viaje</label>
-                    <input type="number" id="inp-tmax" class="param-input" value="600" min="240" max="960">
-                </div>
             </div>
+
+            <label class="traffic-toggle-row" for="inp-dynamic-traffic">
+                <div class="traffic-toggle-info">
+                    <span class="traffic-toggle-title">Costo dinámico</span>
+                </div>
+                <span class="switch">
+                    <input type="checkbox" id="inp-dynamic-traffic" checked>
+                    <span class="switch-slider"></span>
+                </span>
+            </label>
 
             <button class="btn-simulate" id="btn-run-sim" onclick="runConvergenceSimulation()">
-                ▶ Iniciar Simulación
+                ▶ Ejecutar Simulación
             </button>
-
-            <div class="panel-title">
-                <span>POIs Reales CDMX Activos</span>
-                <span id="poi-count-badge" style="font-size:0.75rem; color:var(--cyan);">20 sitios</span>
-            </div>
-            <div class="poi-mini-list" id="poi-mini-list">
-                <!-- Se puebla dinámicamente -->
-            </div>
         </aside>
 
-        <!-- Columna Derecha: Gráfica de Convergencia + Mapa Vial Real de la CDMX -->
+        <!-- Columna Derecha: Controles y Gráfica de Convergencia -->
         <main class="stage-area">
 
             <!-- Controles del Reproductor por Iteración -->
@@ -800,7 +853,6 @@
             <div class="panel" style="padding: 1.1rem 1.25rem;">
                 <div class="panel-title" style="margin-bottom:0.65rem;">
                     <span id="scatter-title">Gráfica de Convergencia</span>
-                    <span id="selected-sol-summary" style="font-size:0.8rem; color:#facc15; font-family:'JetBrains Mono',monospace;">--</span>
                 </div>
                 <div class="canvas-box">
                     <canvas id="convergenceCanvas"></canvas>
@@ -812,52 +864,44 @@
                 </div>
             </div>
 
-            <!-- Panel 2: Mapa Real de la Ciudad de México por Día (Reemplaza los dashboards inferiores) -->
-            <section class="map-section">
-                <div class="map-header-bar">
-                    <div>
-                        <h3 style="font-size:1.15rem; color:#fff;">Mapa Vial</h3>
-
-                    </div>
-
-                    <!-- Botones para elegir individualmente el m-ésimo día (1 ruta a la vez en el mapa) -->
-                    <div class="day-selector-group" id="day-buttons-container">
-                        <!-- Se genera dinámicamente según el número de días M -->
-                    </div>
-                </div>
-
-                <!-- Barra de selección rápida de la N-ésima solución del Frente de Pareto -->
-                <div>
-                    <div class="solutions-bar" id="pareto-solutions-bar">
-                        <!-- Chips de soluciones N=1..K -->
-                    </div>
-                </div>
-
-                <!-- Contenedor del Mapa Real CDMX + Cronograma de Paradas del Día M -->
-                <div class="map-content-grid">
-                    <div class="leaflet-container-box">
-                        <div class="route-status-pill" id="osrm-status-pill">Mapa CDMX Listo</div>
-                        <div id="realCdmxMap"></div>
-                    </div>
-
-                    <div class="day-sequence-panel">
-                        <div class="seq-header">
-                            <div style="display:flex; justify-content:space-between; align-items:center;">
-                                <h4 id="seq-day-title" style="font-size:1rem; color:#fff;">Secuencia del Día 1</h4>
-                                <span id="seq-day-metrics" style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--emerald);">--</span>
-                            </div>
-                            <p id="seq-sol-subtitle" style="font-size:0.75rem; color:var(--text-muted); margin-top:0.2rem;">
-                                Hotel → POIs del día → Retorno al Hotel
-                            </p>
-                        </div>
-                        <div class="seq-list" id="day-sequence-list">
-                            <!-- Tarjetas de cada parada del día M -->
-                        </div>
-                    </div>
-                </div>
-            </section>
-
         </main>
+
+        <!-- Panel 2: Mapa Real de la Ciudad de México por Día (Ancho completo hasta el panel izquierdo) -->
+        <section class="map-section">
+            <div class="map-header-bar">
+                <div>
+                    <h3 style="font-size:1.15rem; color:#fff;">Mapa Vial</h3>
+                </div>
+
+                <!-- Botones para elegir individualmente el m-ésimo día (1 ruta a la vez en el mapa) -->
+                <div class="day-selector-group" id="day-buttons-container">
+                    <!-- Se genera dinámicamente según el número de días M -->
+                </div>
+            </div>
+
+            <!-- Contenedor del Mapa Real CDMX + Cronograma de Paradas del Día M -->
+            <div class="map-content-grid">
+                <div class="leaflet-container-box">
+                    <div class="route-status-pill" id="osrm-status-pill">Mapa CDMX Listo</div>
+                    <div id="realCdmxMap"></div>
+                </div>
+
+                <div class="day-sequence-panel">
+                    <div class="seq-header">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h4 id="seq-day-title" style="font-size:1rem; color:#fff;">Secuencia del Día 1</h4>
+                            <span id="seq-day-metrics" style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--emerald);">--</span>
+                        </div>
+                        <p id="seq-sol-subtitle" style="font-size:0.75rem; color:var(--text-muted); margin-top:0.2rem;">
+                            Hotel → POIs del día → Retorno al Hotel
+                        </p>
+                    </div>
+                    <div class="seq-list" id="day-sequence-list">
+                        <!-- Tarjetas de cada parada del día M -->
+                    </div>
+                </div>
+            </div>
+        </section>
     </div>
 
     <script>
@@ -912,7 +956,6 @@
         const DAY_COLORS = ['#06b6d4', '#8b5cf6', '#10b981', '#f59e0b', '#f43f5e'];
 
         document.addEventListener('DOMContentLoaded', () => {
-            renderPoiSidebar();
             initRealCdmxMap();
             setupCanvasClick();
             document.querySelectorAll('.algo-card').forEach(c => {
@@ -927,25 +970,6 @@
                 if (leafletMap) leafletMap.invalidateSize();
             });
         });
-
-        function renderPoiSidebar() {
-            const container = document.getElementById('poi-mini-list');
-            container.innerHTML = '';
-            document.getElementById('poi-count-badge').innerText = `${CDMX_POIS.length - 1} POIs + Hotel`;
-
-            CDMX_POIS.forEach((p, idx) => {
-                const div = document.createElement('div');
-                div.className = 'poi-mini-item';
-                div.innerHTML = `
-                    <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                        <span class="poi-id-badge">#${idx}</span>
-                        <span>${p.poi_name}</span>
-                    </div>
-                    <span class="poi-profit-tag">${idx === 0 ? 'Origen' : `+${p.profit} pts`}</span>
-                `;
-                container.appendChild(div);
-            });
-        }
 
         // Inicializar el mapa real interactivo de la CDMX con Leaflet y OpenStreetMap directo (100% libre, sin API Key)
         function initRealCdmxMap() {
@@ -973,8 +997,33 @@
             runConvergenceSimulation();
         }
 
+        function parseTimeToMinutes(hhmmStr) {
+            if (!hhmmStr) return null;
+            const match = hhmmStr.trim().match(/^(\d{1,2}):(\d{2})$/);
+            if (!match) return null;
+            const h = parseInt(match[1], 10);
+            const m = parseInt(match[2], 10);
+            if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+            return h * 60 + m;
+        }
+
         async function runConvergenceSimulation() {
             stopPlayTimer();
+            const startMin = parseTimeToMinutes(document.getElementById('inp-start-time').value);
+            const endMin = parseTimeToMinutes(document.getElementById('inp-end-time').value);
+
+            if (startMin === null || endMin === null) {
+                alert('Ingresa horarios válidos en formato HH:MM (ej. 08:00 y 18:00).');
+                return;
+            }
+
+            const tMax = endMin - startMin;
+
+            if (tMax <= 0) {
+                alert('La hora de llegada debe ser posterior a la hora de salida.');
+                return;
+            }
+
             const btn = document.getElementById('btn-run-sim');
             btn.disabled = true;
             btn.innerText = 'Calculando traza evolutiva...';
@@ -982,7 +1031,7 @@
             const iterations = parseInt(document.getElementById('inp-iterations').value) || 25;
             const popSize = parseInt(document.getElementById('inp-popsize').value) || 24;
             const days = parseInt(document.getElementById('inp-days').value) || 3;
-            const tMax = parseInt(document.getElementById('inp-tmax').value) || 600;
+            const dynamicTraffic = document.getElementById('inp-dynamic-traffic').checked;
 
             try {
                 const response = await fetch('/itineraries/animate', {
@@ -995,9 +1044,10 @@
                         seed: 33,
                         constraints: {
                             days: days,
-                            start_time: 480,
+                            start_time: startMin,
                             t_max: tMax,
-                            max_per_category: 3
+                            max_per_category: 3,
+                            dynamic_traffic: dynamicTraffic
                         },
                         poi_data: CDMX_POIS
                     })
@@ -1248,6 +1298,8 @@
 
             document.getElementById('iter-label').innerText = `Iteración ${frame.iteration} / ${simulationData.total_iterations}`;
             document.getElementById('kpi-pareto').innerText = `${displayPareto.length} sols`;
+            document.getElementById('kpi-profit').innerText = `${Math.round(maxP)} pts`;
+            document.getElementById('kpi-cost').innerText = `${Math.round(minC)} min`;
 
             // Animación continua interpolada en el lienzo de convergencia
             if (animReqId) cancelAnimationFrame(animReqId);
@@ -1270,8 +1322,7 @@
                 drawConvergenceScatter(frame, 1.0, displayPareto);
             }
 
-            // Actualizar barra de soluciones N, botones de días M y trazar ruta del día M en el mapa real CDMX
-            renderParetoSolutionsBar(displayPareto);
+            // Actualizar botones de días M y trazar ruta del día M en el mapa real CDMX
             renderDayButtons(activeSol);
             updateRealMapDayRoute(activeSol, selectedDayNum);
         }
@@ -1454,12 +1505,6 @@
                     const cx = px + (tx - px) * t;
                     const cy = py + (ty - py) * t;
 
-                    const distClon = Math.hypot(tx - px, ty - py);
-                    if (distClon > 2.5) {
-                        const angleClon = Math.atan2(ty - py, tx - px);
-                        drawDirectionArrow(ctx, cx, cy, angleClon, Math.min(16, Math.max(9, distClon * 0.25)), '#c084fc', 0.85);
-                    }
-
                     ctx.fillStyle = '#a855f7';
                     ctx.beginPath();
                     ctx.arc(cx, cy, 4.8, 0, Math.PI * 2);
@@ -1575,31 +1620,6 @@
 
             renderDayButtons(activeSol);
             updateRealMapDayRoute(activeSol, selectedDayNum);
-        }
-
-        function renderParetoSolutionsBar(pf) {
-            const bar = document.getElementById('pareto-solutions-bar');
-            bar.innerHTML = '';
-
-            if (!pf || pf.length === 0) {
-                bar.innerHTML = '<span style="font-size:0.8rem; color:var(--text-muted);">Sin soluciones en el frente actual.</span>';
-                return;
-            }
-
-            pf.forEach((sol, idx) => {
-                const totalPois = (sol.days || []).reduce((acc, d) => acc + (d.stops ? d.stops.length : 0), 0);
-                const chip = document.createElement('button');
-                chip.type = 'button';
-                chip.className = `sol-chip ${selectedParetoSolIdx === idx ? 'active' : ''}`;
-                chip.onclick = () => selectNthSolution(idx);
-                chip.innerHTML = `
-                    <strong>Solución #${idx + 1}</strong>
-                    <span style="color:var(--emerald);">${sol.profit} pts</span>
-                    <span style="color:var(--cyan);">${sol.cost} min</span>
-                    <span style="color:var(--text-muted);">(${totalPois} POIs)</span>
-                `;
-                bar.appendChild(chip);
-            });
         }
 
         function renderDayButtons(solution) {

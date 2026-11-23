@@ -52,6 +52,10 @@ class Constraints(BaseModel):
     start_time: int = Field(480, description="Minuto del día de inicio (ej. 480 es 8:00 AM)")
     t_max: int = Field(850, description="Presupuesto de tiempo total por día en minutos (ej. 850 minutos)")
     max_per_category: int = Field(3, description="Máximo número de sitios de la misma categoría por día", ge=1)
+    dynamic_traffic: bool = Field(
+        True,
+        description="Si es True usa la matriz de tráfico 3D dinámica; si es False usa tiempo de traslado base sin tráfico."
+    )
     algorithm: Optional[str] = Field(
         None,
         description="Algoritmo opcional dentro de constraints: 'genetic_algorithm', 'pso' (MOPSO) o 'clonal' (MO-CLONALG)"

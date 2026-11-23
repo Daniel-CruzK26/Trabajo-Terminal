@@ -24,10 +24,11 @@ from pso import RepositorioPareto, Particula, domina
 from seleccion_clonal import MemoriaPareto, Anticuerpo, calcular_afinidades_poblacion, hipermutar_clon
 
 
-def _preparar_datos_pois(pois):
+def _preparar_datos_pois(pois, dynamic_traffic=True):
     """
     Convierte la lista de POIs reales de la CDMX (lat, lon) en el DataFrame interno
-    con coordenadas UTM Zona 14N y construye la matriz 3D de costos de traslado.
+    con coordenadas UTM Zona 14N y construye la matriz 3D de costos de traslado
+    (con tráfico dinámico o costo estático base según dynamic_traffic).
     """
     transformer = Transformer.from_crs("EPSG:4326", "EPSG:32614", always_xy=True)
     df_data = []
@@ -71,7 +72,7 @@ def _preparar_datos_pois(pois):
         }
 
     df = pd.DataFrame(df_data)
-    matriz_costos = calcular_matriz_costos_pois(pois)
+    matriz_costos = calcular_matriz_costos_pois(pois, dynamic_traffic=dynamic_traffic)
     return df, matriz_costos, poi_map
 
 
@@ -195,7 +196,8 @@ def simular_convergencia_nsga2(pois, constraints, poblacion_size=28, num_generac
     random.seed(semilla)
     np.random.seed(semilla)
 
-    df, matriz_costos, poi_map = _preparar_datos_pois(pois)
+    dynamic_traffic = bool(constraints.get("dynamic_traffic", True))
+    df, matriz_costos, poi_map = _preparar_datos_pois(pois, dynamic_traffic=dynamic_traffic)
     num_rutas = int(constraints.get("days", 3))
     start_time = int(constraints.get("start_time", 480))
     budget_tiempo = float(constraints.get("t_max", 660))
@@ -390,7 +392,8 @@ def simular_convergencia_mopso(pois, constraints, num_particulas=28, num_iteraci
     random.seed(semilla)
     np.random.seed(semilla)
 
-    df, matriz_costos, poi_map = _preparar_datos_pois(pois)
+    dynamic_traffic = bool(constraints.get("dynamic_traffic", True))
+    df, matriz_costos, poi_map = _preparar_datos_pois(pois, dynamic_traffic=dynamic_traffic)
     num_rutas = int(constraints.get("days", 3))
     start_time = int(constraints.get("start_time", 480))
     budget_tiempo = float(constraints.get("t_max", 660))
@@ -577,7 +580,8 @@ def simular_convergencia_clonalg(pois, constraints, num_anticuerpos=28, num_gene
     random.seed(semilla)
     np.random.seed(semilla)
 
-    df, matriz_costos, poi_map = _preparar_datos_pois(pois)
+    dynamic_traffic = bool(constraints.get("dynamic_traffic", True))
+    df, matriz_costos, poi_map = _preparar_datos_pois(pois, dynamic_traffic=dynamic_traffic)
     num_rutas = int(constraints.get("days", 3))
     start_time = int(constraints.get("start_time", 480))
     budget_tiempo = float(constraints.get("t_max", 660))
