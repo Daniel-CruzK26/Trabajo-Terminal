@@ -42,29 +42,32 @@ def generar_ruta_turistica(job_id, pois, constraints, algorithm="genetic_algorit
 
     try:
         # 2. Ejecutar el algoritmo seleccionado bajo las mismas condiciones poblacionales y de iteraciones
+        pop_size = int(constraints.get("population_size", 60))
+        num_iters = int(constraints.get("iterations", 50))
+
         if algo_key == "pso":
             pareto_solutions = ejecutar_algoritmo_mopso(
                 pois=pois,
                 constraints=constraints,
-                num_particulas=60,
-                num_iteraciones=80,
-                capacidad_repositorio=60
+                num_particulas=pop_size,
+                num_iteraciones=num_iters,
+                capacidad_repositorio=pop_size
             )
         elif algo_key == "clonal":
             pareto_solutions = ejecutar_algoritmo_clonalg(
                 pois=pois,
                 constraints=constraints,
-                num_anticuerpos=60,
-                num_generaciones=80,
-                capacidad_memoria=60,
-                clones_por_ciclo=60
+                num_anticuerpos=pop_size,
+                num_generaciones=num_iters,
+                capacidad_memoria=pop_size,
+                clones_por_ciclo=pop_size
             )
         else:
             pareto_solutions = ejecutar_algoritmo_genetico(
                 pois=pois,
                 constraints=constraints,
-                poblacion_size=60,
-                num_generaciones=80,
+                poblacion_size=pop_size,
+                num_generaciones=num_iters,
                 prob_mutacion=0.20
             )
 
