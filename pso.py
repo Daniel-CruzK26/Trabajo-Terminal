@@ -362,7 +362,8 @@ def ejecutar_algoritmo_mopso(
         }
 
     df_nodos = pd.DataFrame(df_data)
-    matriz_costos = calcular_matriz_costos_pois(pois)
+    dynamic_traffic = bool(constraints.get("dynamic_traffic", True))
+    matriz_costos = calcular_matriz_costos_pois(pois, dynamic_traffic=dynamic_traffic)
 
     num_rutas = constraints.get("days", 3)
     start_time = constraints.get("start_time", 480)

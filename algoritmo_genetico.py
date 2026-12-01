@@ -100,11 +100,15 @@ def generar_poblacion_inicial(num_individuos, num_rutas, budget_tiempo, max_n_ca
         
     return poblacion
 
-def ejecutar_algoritmo_genetico(pois, constraints, poblacion_size=60, num_generaciones=80, prob_mutacion=0.20):
+def ejecutar_algoritmo_genetico(pois, constraints, poblacion_size=60, num_generaciones=80, prob_mutacion=0.20, semilla=None):
     """
     Ejecuta el algoritmo genético NSGA-II con la lista de POIs y restricciones dinámicas.
     Devuelve las soluciones del Frente de Pareto en el formato JSON de salida solicitado.
     """
+    if semilla is not None:
+        random.seed(semilla)
+        np.random.seed(semilla)
+
     # 1. Crear el DataFrame df a partir de pois
     # Columnas esperadas por el algoritmo genético: CUST NO., Category, XCOORD., YCOORD., OPENED, CLOSED, SERVICE, PROFIT
     from pyproj import Transformer
@@ -144,7 +148,8 @@ def ejecutar_algoritmo_genetico(pois, constraints, poblacion_size=60, num_genera
     
     # 2. Generar la matriz de costos 3D usando la nueva función
     from matriz_distancias import calcular_matriz_costos_pois
-    matriz_costos = calcular_matriz_costos_pois(pois)
+    dynamic_traffic = bool(constraints.get("dynamic_traffic", True))
+    matriz_costos = calcular_matriz_costos_pois(pois, dynamic_traffic=dynamic_traffic)
     
     # 3. Extraer restricciones
     num_rutas = constraints.get("days", 3)

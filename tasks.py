@@ -43,7 +43,7 @@ def generar_ruta_turistica(job_id, pois, constraints, algorithm="genetic_algorit
     try:
         # 2. Ejecutar el algoritmo seleccionado bajo las mismas condiciones poblacionales y de iteraciones
         pop_size = int(constraints.get("population_size", 60))
-        num_iters = int(constraints.get("iterations", 50))
+        num_iters = int(constraints.get("iterations", 60))
 
         if algo_key == "pso":
             pareto_solutions = ejecutar_algoritmo_mopso(
